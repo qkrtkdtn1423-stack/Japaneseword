@@ -3,1319 +3,2474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>어원·그림 일본어 단어장</title>
+  <title>코토바에 (コトバ絵) — 어원과 그림으로 외우는 일본어 단어장</title>
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase Compat SDK (단일 HTML용) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- Google Fonts: Noto Sans KR, Noto Sans JP, Noto Serif JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#F8F5EE',
+            washiCard: '#FFFDFA',
+            washiSoft: '#F1ECE1',
+            indigoDeep: '#1F2A44',
+            indigoSoft: '#334466',
+            vermilion: '#C84B31',
+            vermilionSoft: '#FDF1EE',
+            matcha: '#3F6E51',
+            matchaSoft: '#EDF5F0',
+            ink: '#242424',
+            inkMuted: '#66625A',
+            lineWarm: '#E5DEC9',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Noto Sans JP"', 'sans-serif'],
+            jp: ['"Noto Sans JP"', '"Noto Sans KR"', 'sans-serif'],
+            serifJp: ['"Noto Serif JP"', 'serif'],
+          },
+          boxShadow: {
+            washi: '0 4px 20px -4px rgba(31, 42, 68, 0.08), 0 1px 3px rgba(31, 42, 68, 0.04)',
+            washiHover: '0 12px 28px -6px rgba(31, 42, 68, 0.14), 0 2px 6px rgba(31, 42, 68, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
+    /* 와시(和紙) 종이 질감 배경 */
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      background-color: #0b0f19;
-      color: #f1f5f9;
-      overflow-x: hidden;
+      background-color: #F8F5EE;
+      background-image:
+        radial-gradient(rgba(31, 42, 68, 0.035) 1px, transparent 0),
+        radial-gradient(rgba(200, 75, 49, 0.02) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #242424;
     }
-    .jp-font {
-      font-family: 'Noto Sans JP', sans-serif;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* SVG 일러스트 컨테이너 비율 유지 */
     .svg-stage svg {
       width: 100%;
       height: 100%;
-      max-height: 220px;
+      max-width: 100%;
+      max-height: 100%;
       display: block;
     }
-    .blur-secret {
-      filter: blur(8px);
+
+    /* 암기 테스트(가리기 모드) 블러 및 호버/클릭 공개 효과 */
+    .masked-content {
+      filter: blur(7px);
       user-select: none;
-      transition: filter 0.25s ease;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+      cursor: pointer;
     }
-    .blur-secret.revealed {
+    .masked-content:hover,
+    .masked-content.revealed {
       filter: blur(0);
-      user-select: auto;
+    }
+
+    /* 발음 재생 중 펄스 애니메이션 */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .speaking-btn {
+      position: relative;
+      background-color: #C84B31 !important;
+      color: #ffffff !important;
+      border-color: #C84B31 !important;
+    }
+    .speaking-btn::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #C84B31;
+      animation: pulseRing 1.1s infinite;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1ECE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFC6B2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5AA92;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col antialiased selection:bg-vermilion/20 selection:text-indigoDeep">
 
-  <!-- 상단 네비게이션 -->
-  <header class="sticky top-0 z-30 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-indigo-500/20">語</div>
+  <!-- =====================================================================
+       상단 네비게이션 & 헤더
+  ====================================================================== -->
+  <header class="sticky top-0 z-30 bg-washi/95 backdrop-blur-md border-b border-lineWarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 로고 및 동기화 상태 배지 -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigoDeep text-washiCard flex items-center justify-center shadow-sm relative overflow-hidden shrink-0">
+            <span class="font-serifJp text-xl font-bold leading-none">絵</span>
+            <span class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-vermilion"></span>
+          </div>
           <div>
-            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">어원·그림 일본어 단어장</h1>
-            <div class="flex items-center gap-2 text-[11px] text-slate-400">
-              <span id="syncStatusDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="syncStatusText">로컬 저장 모드</span>
-              <span>•</span>
-              <span id="progressText">0 / 0 암기 완료</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold text-indigoDeep tracking-tight">코토바에</h1>
+              <span class="text-xs font-jp px-2 py-0.5 rounded-full bg-vermilionSoft text-vermilion font-medium border border-vermilion/20">コトバ絵</span>
+              <!-- 동기화 상태 배지 (클릭 시 설정 모달 열기) -->
+              <button
+                id="syncStatusBadge"
+                type="button"
+                title="클릭하여 클라우드 동기화 및 API 설정 열기"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer bg-washiSoft text-inkMuted border-lineWarm hover:border-indigoDeep/40"
+              >
+                <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span id="syncStatusText">로컬 저장 모드</span>
+              </button>
             </div>
+            <p class="text-xs text-inkMuted hidden sm:block mt-0.5">기원과 그림, 예문으로 오래 기억하는 일본어 어원 단어장</p>
           </div>
         </div>
-      </div>
 
-      <!-- 우측 컨트롤 버튼들 -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="toggleFuriganaBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          후리가나: 표시
-        </button>
-        <button id="toggleTestModeBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          테스트 모드: OFF
-        </button>
-        <button id="openApiModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
-          <span id="apiKeyDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-          <span>⚙️ API 키</span>
-        </button>
-        <button id="openAddModalBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 flex items-center gap-1.5 transition">
-          <span>+ AI 단어 추가</span>
-        </button>
+        <!-- 주요 액션 버튼 -->
+        <div class="flex items-center gap-2">
+          <button
+            id="openAddModalBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-vermilion hover:bg-[#B23E26] active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>단어 10개 추가</span>
+          </button>
+
+          <!-- 설정(⚙️) 버튼: Firebase & Gemini API 키 관리 -->
+          <button
+            id="openSettingsModalBtn"
+            type="button"
+            title="설정 (Firebase 클라우드 동기화 및 Gemini API 키)"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-washiCard hover:bg-washiSoft text-indigoDeep border border-lineWarm text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="hidden sm:inline">설정</span>
+          </button>
+
+          <!-- 초기화 버튼 -->
+          <button
+            id="openResetModalBtn"
+            type="button"
+            title="기본 단어 10개로 초기화"
+            class="p-2.5 rounded-xl bg-washiCard hover:bg-washiSoft text-inkMuted hover:text-indigoDeep border border-lineWarm transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
-    <!-- 상단 진도율 바 -->
-    <div class="max-w-7xl mx-auto mt-2.5 bg-slate-800/80 h-1.5 rounded-full overflow-hidden">
-      <div id="progressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
     </div>
   </header>
 
-  <!-- 메인 레이아웃 -->
-  <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
-    
-    <!-- 사이드바 (단어 목록) -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-[#0f1524] border-r border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static lg:flex flex-col transition-transform duration-200">
-      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between lg:hidden">
-        <span class="font-bold text-sm text-white">단어 목록</span>
-        <button id="closeSidebarBtn" class="p-1.5 text-slate-400 hover:text-white">✕</button>
-      </div>
+  <!-- =====================================================================
+       메인 콘텐츠 영역
+  ====================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-      <!-- 검색 & 필터 -->
-      <div class="p-3 border-b border-slate-800/80 space-y-2.5">
-        <input id="searchInput" type="text" placeholder="단어, 발음, 뜻 검색..." class="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-        <div class="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-lg text-[11px] font-semibold">
-          <button data-filter="all" class="filter-btn py-1 rounded-md bg-indigo-600 text-white">전체</button>
-          <button data-filter="unlearned" class="filter-btn py-1 rounded-md text-slate-400 hover:text-white">미학습</button>
-          <button data-filter="confused" class="filter-btn py-1 rounded-md text-slate-400 hover:text-white">헷갈림</button>
-          <button data-filter="memorized" class="filter-btn py-1 rounded-md text-slate-400 hover:text-white">완료</button>
-        </div>
-      </div>
-
-      <!-- 리스트 컨테이너 -->
-      <div id="wordListContainer" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
-
-      <!-- 백업 / 복원 푸터 -->
-      <div class="p-3 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
-        <button id="exportJsonBtn" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">JSON 백업</button>
-        <label class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-center cursor-pointer transition">
-          JSON 불러오기
-          <input id="importJsonInput" type="file" accept=".json" class="hidden" />
-        </label>
-      </div>
-    </aside>
-
-    <!-- 모바일 오버레이 -->
-    <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
-
-    <!-- 메인 카드 학습 영역 -->
-    <main class="flex-1 p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-start overflow-y-auto">
-      <div id="cardContainer" class="w-full max-w-3xl bg-[#111827] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden transition-all">
-        <!-- 카드 상단 바 -->
-        <div class="px-5 py-3.5 bg-slate-900/70 border-b border-slate-800 flex items-center justify-between gap-2">
+    <!-- 학습 현황 & 진행률 대시보드 -->
+    <section class="bg-washiCard rounded-2xl border border-lineWarm shadow-washi p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span id="cardIndexBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">1 / 6</span>
-            <span id="cardTagBadge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300">동사</span>
+            <span class="inline-block w-2 h-2 rounded-full bg-vermilion"></span>
+            <h2 class="text-sm font-semibold text-indigoDeep uppercase tracking-wider">나의 암기 진행률</h2>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="deleteWordBtn" title="이 단어 삭제" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            </button>
-          </div>
+          <p class="text-sm text-inkMuted">
+            전체 <strong id="totalCountText" class="text-indigoDeep font-bold">0</strong>개 단어 중
+            <strong id="memorizedCountText" class="text-matcha font-bold">0</strong>개 암기 완료
+            (<span id="progressPercentText" class="font-semibold text-indigoDeep">0%</span>)
+          </p>
         </div>
 
-        <!-- 단어 헤더 + 발음 듣기 -->
-        <div class="p-6 sm:p-8 text-center border-b border-slate-800/80 relative">
-          <p id="cardReading" class="jp-font text-sm sm:text-base font-medium text-indigo-400 mb-1 h-6">あきらめる</p>
-          <div class="flex items-center justify-center gap-3">
-            <h2 id="cardWord" class="jp-font text-4xl sm:text-5xl font-black text-white tracking-wide">諦める</h2>
-            <button id="speakWordBtn" title="단어 발음 듣기" class="p-2.5 rounded-full bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-            </button>
-          </div>
+        <!-- 암기 테스트 모드 토글 버튼 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="toggleHideReadingBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-lineWarm bg-washi hover:bg-washiSoft text-indigoDeep transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+            </svg>
+            <span>읽기 가리기</span>
+          </button>
 
-          <!-- 테스트 모드 가림 영역 -->
-          <div id="secretSection" class="mt-4">
-            <p id="cardMeaning" class="text-xl sm:text-2xl font-bold text-amber-300">포기하다, 단념하다</p>
-            <p id="testHintText" class="hidden text-xs text-slate-400 mt-1.5">카드를 클릭하거나 Space 키를 눌러 정답 확인</p>
-          </div>
-        </div>
-
-        <!-- 일러스트 + 어원 스토리 2단 그리드 -->
-        <div id="detailSecretSection" class="grid grid-cols-1 md:grid-cols-2 border-b border-slate-800/80">
-          <!-- SVG 그림 스테이지 -->
-          <div class="p-6 bg-[#0b101d] flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-slate-800/80">
-            <div id="cardSvgStage" class="svg-stage w-full flex items-center justify-center"></div>
-            <p id="cardVisualCaption" class="text-xs text-slate-400 mt-3 text-center">사물의 도리를 환히 밝혀 마음을 정리하는 모습</p>
-          </div>
-
-          <!-- 어원 및 기억법 -->
-          <div class="p-6 flex flex-col justify-center bg-slate-900/30">
-            <div class="flex items-center gap-2 mb-2.5">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">어원 · 기억 스토리</span>
-            </div>
-            <p id="cardEtymology" class="text-sm sm:text-[15px] leading-relaxed text-slate-200 whitespace-pre-line"></p>
-          </div>
-        </div>
-
-        <!-- 실전 예문 섹션 -->
-        <div class="p-6 bg-slate-900/50 space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">실전 예문</h3>
-          <div id="cardExamples" class="space-y-2.5"></div>
-        </div>
-
-        <!-- 하단 네비게이션 및 암기 상태 버튼 -->
-        <div class="px-5 py-4 bg-slate-950/80 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button id="prevCardBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200 transition">← 이전</button>
-            <button id="nextCardBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200 transition">다음 →</button>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button id="markConfusedBtn" class="px-4 py-2 rounded-xl text-sm font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition">
-              헷갈림
-            </button>
-            <button id="markMemorizedBtn" class="px-4 py-2 rounded-xl text-sm font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition">
-              ✓ 외웠음
-            </button>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <!-- 백그라운드 생성 진행 알약 (최소화 시 표시) -->
-  <button id="floatingQueuePill" class="hidden fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-xl shadow-indigo-600/30 flex items-center gap-2.5 transition">
-    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping"></span>
-    <span id="floatingQueueText">AI 생성 중 (0/0)</span>
-  </button>
-
-  <!-- 모달 1: Gemini API 키 설정 -->
-  <div id="apiModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">🔑</div>
-          <div>
-            <h3 class="font-bold text-base text-white">Gemini API 키 설정</h3>
-            <p class="text-xs text-slate-400">AI 단어 카드 자동 생성에 사용됩니다</p>
-          </div>
-        </div>
-        <button id="closeApiModalBtn" class="text-slate-400 hover:text-white p-1">✕</button>
-      </div>
-
-      <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed">
-        🛡️ 입력한 API 키는 <strong>오직 현재 기기의 브라우저(localStorage)</strong>에만 저장됩니다. GitHub 코드나 Firebase DB로 절대 전송되지 않으니 안심하세요.
-      </div>
-
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs">
-          <label class="font-semibold text-slate-300">Google AI Studio API 키</label>
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">무료 키 발급받기 ↗</a>
-        </div>
-        <div class="relative">
-          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white focus:outline-none focus:border-indigo-500" />
-          <button id="toggleApiKeyVisBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">👁️</button>
-        </div>
-      </div>
-
-      <div id="apiTestResult" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
-
-      <div class="flex items-center justify-between pt-2 gap-2">
-        <div class="flex items-center gap-2">
-          <button id="testApiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">연결 테스트</button>
-          <button id="clearApiKeyBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 text-xs font-semibold text-rose-300 border border-rose-800/40 transition">삭제</button>
-        </div>
-        <button id="saveApiKeyBtn" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">저장하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 모달 2: AI 단어 일괄 생성기 -->
-  <div id="addModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold">✨</div>
-          <div>
-            <h3 class="font-bold text-base text-white">AI 단어 일괄 생성기</h3>
-            <p class="text-xs text-slate-400">한자, 히라가나, 한글 발음(예: 홍차, 반고항) 모두 자동 인식!</p>
-          </div>
-        </div>
-        <button id="closeAddModalBtn" class="text-slate-400 hover:text-white p-1">✕</button>
-      </div>
-
-      <!-- 입력 화면 (생성 전) -->
-      <div id="addInputPhase" class="space-y-4 overflow-y-auto pr-1">
-        <!-- 탭 전환 -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl text-xs font-bold">
-          <button id="tabManualBtn" class="py-2 rounded-lg bg-indigo-600 text-white transition">직접 입력 (여러 개)</button>
-          <button id="tabThemeBtn" class="py-2 rounded-lg text-slate-400 hover:text-white transition">테마별 10개 자동 추천</button>
-        </div>
-
-        <!-- 탭 A: 직접 입력 -->
-        <div id="panelManual" class="space-y-2.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-300 font-medium">줄바꿈 또는 쉼표(,)로 구분해 최대 15개까지 입력</span>
-            <button id="fillSampleBtn" type="button" class="text-indigo-400 hover:underline font-semibold">예시 10개 채우기</button>
-          </div>
-          <textarea id="bulkWordsInput" rows="5" placeholder="예시:&#10;紅茶 (또는 홍차)&#10;晩ご飯 (또는 반고항)&#10;池 (또는 이케)&#10;嫌い (또는 키라이)&#10;薄い (또는 우스이)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
-          <button id="startManualQueueBtn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition">
-            입력한 단어 카드 일괄 생성 시작
+          <button
+            id="toggleHideMeaningBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-lineWarm bg-washi hover:bg-washiSoft text-indigoDeep transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+            </svg>
+            <span>뜻 가리기</span>
           </button>
         </div>
-
-        <!-- 탭 B: 테마 추천 -->
-        <div id="panelTheme" class="hidden space-y-3">
-          <p class="text-xs text-slate-400">원하는 테마를 누르면 기존 단어장과 겹치지 않는 새 단어 10개를 자동으로 뽑아 카드를 만듭니다.</p>
-          <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
-            <button data-theme="JLPT N2 필수 감성 형용사 및 동사" class="theme-preset-btn p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-slate-200 transition">📘 JLPT N2 필수 어휘 10개</button>
-            <button data-theme="J-POP 가사에 자주 나오는 감성 일본어 단어" class="theme-preset-btn p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-slate-200 transition">🎵 J-POP 가사 단골 어휘 10개</button>
-            <button data-theme="일본 일상 회화에서 원어민이 자주 쓰는 표현" class="theme-preset-btn p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-slate-200 transition">💬 일상 회화 핵심 표현 10개</button>
-            <button data-theme="헷갈리기 쉬운 일본어 필수 동사" class="theme-preset-btn p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-slate-200 transition">⚡ 필수 동사 집중 공략 10개</button>
-          </div>
-          <div class="flex gap-2">
-            <input id="customThemeInput" type="text" placeholder="직접 주제 입력 (예: 여행 일본어, 감정 표현)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-            <button id="startCustomThemeBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">10개 생성</button>
-          </div>
-        </div>
       </div>
 
-      <!-- 진행 화면 (생성 중) -->
-      <div id="addQueuePhase" class="hidden space-y-4 flex-1 flex flex-col overflow-hidden">
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span id="queueProgressLabel" class="text-indigo-300">0 / 0 완료 (생성 중...)</span>
-            <span id="queueTimerLabel" class="text-slate-400">경과 0초</span>
-          </div>
-          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div id="queueProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <p class="text-[11px] text-slate-400">완성된 단어는 즉시 저장됩니다. 아래 <strong>백그라운드로 최소화</strong>를 누르면 남은 단어가 만들어지는 동안 먼저 공부할 수 있어요!</p>
+      <!-- 프로그레스 바 -->
+      <div class="mt-4 w-full h-3 bg-washiSoft rounded-full overflow-hidden border border-lineWarm/60">
+        <div
+          id="progressBarFill"
+          class="h-full bg-gradient-to-r from-indigoDeep via-indigoSoft to-matcha rounded-full transition-all duration-500 ease-out"
+          style="width: 0%"
+        ></div>
+      </div>
+      <p id="maskHintText" class="hidden mt-2.5 text-xs text-vermilion font-medium">
+        테스트 모드 활성화됨: 가려진 영역을 클릭하거나 마우스를 올리면 정답을 확인할 수 있습니다.
+      </p>
+    </section>
+
+    <!-- 검색 및 필터 바 -->
+    <section class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+      <!-- 검색 입력창 -->
+      <div class="relative flex-1 max-w-xl">
+        <svg class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="일본어, 후리가나, 한국어 뜻, 어원 키워드 검색..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-washiCard border border-lineWarm text-sm text-ink placeholder:text-inkMuted/70 focus:outline-none focus:ring-2 focus:ring-indigoDeep/20 focus:border-indigoDeep transition-all"
+        />
+      </div>
+
+      <!-- 레벨 필터 & 미암기 필터 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="levelFilterGroup" class="inline-flex flex-wrap items-center gap-1.5 bg-washiCard p-1 rounded-xl border border-lineWarm">
+          <button data-level="ALL" class="level-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer bg-indigoDeep text-white">전체</button>
+          <button data-level="N5" class="level-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-inkMuted hover:bg-washiSoft">N5</button>
+          <button data-level="N4" class="level-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-inkMuted hover:bg-washiSoft">N4</button>
+          <button data-level="N3" class="level-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-inkMuted hover:bg-washiSoft">N3</button>
+          <button data-level="N2" class="level-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-inkMuted hover:bg-washiSoft">N2</button>
+          <button data-level="N1" class="level-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-inkMuted hover:bg-washiSoft">N1</button>
         </div>
 
-        <div id="queueItemsList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-washiCard border border-lineWarm text-xs sm:text-sm font-medium text-indigoDeep cursor-pointer select-none hover:bg-washiSoft/60 transition-colors">
+          <input id="unmemorizedOnlyCheckbox" type="checkbox" class="w-4 h-4 rounded accent-vermilion cursor-pointer" />
+          <span>미암기만 보기</span>
+        </label>
+      </div>
+    </section>
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
-          <div class="flex items-center gap-2">
-            <button id="stopQueueBtn" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-xs font-bold text-rose-300 border border-rose-800/40 transition">중단</button>
-            <button id="retryFailedBtn" class="hidden px-3.5 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 text-xs font-bold text-amber-300 border border-amber-500/40 transition">실패 항목 재시도</button>
-            <button id="resetQueueBtn" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">새로 추가하기</button>
-          </div>
-          <button id="minimizeQueueBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">백그라운드로 최소화</button>
+    <!-- 단어 카드 그리드 -->
+    <section id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+      <!-- JavaScript로 카드 렌더링 -->
+    </section>
+
+    <!-- 검색 결과 없음 상태 -->
+    <section id="emptyState" class="hidden bg-washiCard rounded-2xl border border-dashed border-lineWarm p-12 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-washiSoft text-indigoDeep flex items-center justify-center mb-4 font-serifJp text-2xl">無</div>
+      <h3 class="text-base font-bold text-indigoDeep">조건에 맞는 단어가 없습니다</h3>
+      <p class="text-sm text-inkMuted mt-1">검색어나 필터를 변경하거나, 상단의 '단어 10개 추가' 버튼으로 새 단어를 받아보세요.</p>
+      <button
+        id="clearFiltersBtn"
+        type="button"
+        class="mt-4 px-4 py-2 rounded-xl bg-indigoDeep text-white text-sm font-medium hover:bg-indigoSoft transition-colors cursor-pointer"
+      >
+        필터 초기화
+      </button>
+    </section>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="mt-10 border-t border-lineWarm bg-washiCard/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-inkMuted">
+      <p>코토바에 (コトバ絵) — 어원과 그림으로 외우는 일본어 단어장</p>
+      <p>Firebase Firestore 실시간 동기화 및 Gemini 2.5 Flash API 지원</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       모달 1: 설정 (⚙️) — Gemini API 키 & Firebase 클라우드 동기화
+  ====================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-indigoDeep/55 backdrop-blur-sm">
+    <div class="bg-washiCard w-full max-w-2xl rounded-2xl border border-lineWarm shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- 모달 헤더 -->
+      <div class="px-6 py-4 bg-washi border-b border-lineWarm flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-indigoDeep flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigoDeep"></span>
+            연동 설정 (API 키 &amp; 클라우드 동기화)
+          </h2>
+          <p class="text-xs text-inkMuted mt-0.5">모든 키와 설정은 이 브라우저의 localStorage에만 안전하게 보관됩니다.</p>
         </div>
+        <button id="closeSettingsModalBtn" type="button" class="p-2 rounded-xl text-inkMuted hover:bg-washiSoft hover:text-indigoDeep transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 모달 본문 -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+
+        <!-- 섹션 A: Gemini API 키 설정 -->
+        <div class="p-5 rounded-2xl bg-washi border border-lineWarm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-indigoDeep flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-vermilionSoft text-vermilion text-xs">필수</span>
+              Gemini API 키 (단어 10개 자동 생성용)
+            </h3>
+            <span id="geminiKeyStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-washiSoft text-inkMuted">미등록</span>
+          </div>
+
+          <p class="text-xs text-inkMuted leading-relaxed">
+            GitHub 공개 저장소 보안을 위해 API 키는 코드에 저장하지 않습니다.
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-vermilion underline font-semibold hover:text-indigoDeep">Google AI Studio</a>에서
+            무료 API 키를 발급받아 아래에 입력해 주세요.
+          </p>
+
+          <div class="flex gap-2">
+            <input
+              id="geminiApiKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="AIzaSy... 형태의 Gemini API 키 입력"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-washiCard border border-lineWarm text-sm text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-indigoDeep/20 focus:border-indigoDeep"
+            />
+            <button
+              id="toggleGeminiKeyVisBtn"
+              type="button"
+              class="px-3 py-2.5 rounded-xl bg-washiCard border border-lineWarm text-xs font-semibold text-inkMuted hover:text-indigoDeep cursor-pointer"
+            >
+              보기
+            </button>
+          </div>
+        </div>
+
+        <!-- 섹션 B: Firebase 클라우드 동기화 설정 -->
+        <div class="p-5 rounded-2xl bg-washi border border-lineWarm space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-bold text-indigoDeep flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-matchaSoft text-matcha text-xs">동기화</span>
+              Firebase Firestore 설정 (다른 기기 연동용)
+            </h3>
+            <span id="fbModalStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-washiSoft text-inkMuted">로컬 저장 모드</span>
+          </div>
+
+          <p class="text-xs text-inkMuted leading-relaxed">
+            Firebase 콘솔 &gt; 프로젝트 설정에서 복사한 <code class="px-1 py-0.5 bg-washiSoft rounded text-indigoDeep">firebaseConfig</code>를 그대로 붙여넣거나, 아래 개별 항목에 입력하면
+            <code class="px-1 py-0.5 bg-washiSoft rounded text-indigoDeep">kotobae_words</code> 컬렉션과 실시간으로 동기화됩니다.
+          </p>
+
+          <!-- 입력 방식 탭 -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-washiSoft rounded-xl border border-lineWarm">
+            <button id="fbTabJsonBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-indigoDeep text-white transition-all cursor-pointer">
+              JSON / 코드 그대로 붙여넣기
+            </button>
+            <button id="fbTabFieldsBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-inkMuted hover:text-indigoDeep transition-all cursor-pointer">
+              개별 항목 입력
+            </button>
+          </div>
+
+          <!-- JSON 붙여넣기 패널 -->
+          <div id="fbJsonPanel" class="space-y-2">
+            <textarea
+              id="firebaseJsonTextarea"
+              rows="5"
+              placeholder='{&#10;  "apiKey": "AIza...",&#10;  "authDomain": "your-app.firebaseapp.com",&#10;  "projectId": "your-app",&#10;  "storageBucket": "your-app.firebasestorage.app",&#10;  "messagingSenderId": "123456789",&#10;  "appId": "1:123456:web:abcdef"&#10;}'
+              class="w-full p-3.5 rounded-xl bg-washiCard border border-lineWarm text-xs font-mono text-ink placeholder:text-inkMuted/50 focus:outline-none focus:ring-2 focus:ring-indigoDeep/20 focus:border-indigoDeep resize-none"
+            ></textarea>
+            <p class="text-[11px] text-inkMuted">팁: <code>const firebaseConfig = { ... };</code> 전체를 그대로 복사해서 붙여넣어도 자동으로 인식합니다.</p>
+          </div>
+
+          <!-- 개별 필드 입력 패널 -->
+          <div id="fbFieldsPanel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-indigoDeep mb-1">apiKey *</label>
+              <input id="fbFieldApiKey" type="text" placeholder="AIza..." class="w-full px-3 py-2 rounded-lg bg-washiCard border border-lineWarm text-xs focus:outline-none focus:border-indigoDeep" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigoDeep mb-1">authDomain</label>
+              <input id="fbFieldAuthDomain" type="text" placeholder="xxx.firebaseapp.com" class="w-full px-3 py-2 rounded-lg bg-washiCard border border-lineWarm text-xs focus:outline-none focus:border-indigoDeep" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigoDeep mb-1">projectId *</label>
+              <input id="fbFieldProjectId" type="text" placeholder="my-vocab-project" class="w-full px-3 py-2 rounded-lg bg-washiCard border border-lineWarm text-xs focus:outline-none focus:border-indigoDeep" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigoDeep mb-1">storageBucket</label>
+              <input id="fbFieldStorageBucket" type="text" placeholder="xxx.firebasestorage.app" class="w-full px-3 py-2 rounded-lg bg-washiCard border border-lineWarm text-xs focus:outline-none focus:border-indigoDeep" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigoDeep mb-1">messagingSenderId</label>
+              <input id="fbFieldSenderId" type="text" placeholder="1234567890" class="w-full px-3 py-2 rounded-lg bg-washiCard border border-lineWarm text-xs focus:outline-none focus:border-indigoDeep" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigoDeep mb-1">appId *</label>
+              <input id="fbFieldAppId" type="text" placeholder="1:1234:web:abcd" class="w-full px-3 py-2 rounded-lg bg-washiCard border border-lineWarm text-xs focus:outline-none focus:border-indigoDeep" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <button
+              id="disconnectFirebaseBtn"
+              type="button"
+              class="text-xs font-semibold text-vermilion hover:underline cursor-pointer"
+            >
+              클라우드 연결 해제 (로컬 모드로 전환)
+            </button>
+          </div>
+        </div>
+
+        <!-- 설정 에러 알림 -->
+        <div id="settingsErrorBox" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+      </div>
+
+      <!-- 모달 푸터 -->
+      <div class="px-6 py-4 bg-washi border-t border-lineWarm flex items-center justify-end gap-2.5">
+        <button id="cancelSettingsBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-inkMuted hover:bg-washiSoft transition-colors cursor-pointer">
+          닫기
+        </button>
+        <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigoDeep hover:bg-indigoSoft text-white text-sm font-semibold shadow-sm transition-all cursor-pointer">
+          설정 저장 및 연결
+        </button>
       </div>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // ★ 여기에 본인의 Firebase Realtime Database 설정값을 붙여넣으세요 ★
-    // =========================================================================
-    const firebaseConfig = {
-     apiKey: "AIzaSyCX457oRf1aWuQQwYIeQ5a2m_OORNIrtjA",
-  authDomain: "japaneseword-2e008.firebaseapp.com",
-  databaseURL: "https://japaneseword-2e008-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "japaneseword-2e008",
-  storageBucket: "japaneseword-2e008.firebasestorage.app",
-  messagingSenderId: "661357027180",
-  appId: "1:661357027180:web:6630de92f432253edddd49",
-  measurementId: "G-430GG28HTS"
+  <!-- =====================================================================
+       모달 2: 단어 10개 한 번에 추가하기 (Gemini API 연동)
+  ====================================================================== -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-indigoDeep/50 backdrop-blur-sm">
+    <div class="bg-washiCard w-full max-w-2xl rounded-2xl border border-lineWarm shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- 모달 헤더 -->
+      <div class="px-6 py-4 bg-washi border-b border-lineWarm flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-indigoDeep flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-vermilion"></span>
+            단어 10개 한 번에 추가하기
+          </h2>
+          <p class="text-xs text-inkMuted mt-0.5">Gemini 2.5 Flash가 어원 스토리, 예문, 직관적인 SVG 그림까지 한 번에 만들어 드립니다.</p>
+        </div>
+        <button id="closeAddModalBtn" type="button" class="p-2 rounded-xl text-inkMuted hover:bg-washiSoft hover:text-indigoDeep transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
+      <!-- API 키 미설정 안내 배너 -->
+      <div id="missingApiKeyBanner" class="hidden mx-6 mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p class="text-xs text-amber-900 font-medium">
+          단어 자동 생성을 위해 먼저 <strong>Gemini API 키</strong>를 등록해 주세요. (브라우저에만 저장되어 안전합니다)
+        </p>
+        <button
+          id="goToSettingsFromAddBtn"
+          type="button"
+          class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+        >
+          설정에서 키 입력하기
+        </button>
+      </div>
+
+      <!-- 탭 전환 -->
+      <div class="px-6 pt-4 bg-washiCard">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-washiSoft rounded-xl border border-lineWarm">
+          <button
+            id="tabAutoBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigoDeep text-white shadow-sm"
+          >
+            주제 · 레벨별 10개 자동 생성
+          </button>
+          <button
+            id="tabCustomBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-inkMuted hover:text-indigoDeep"
+          >
+            단어 직접 입력 (최대 10개)
+          </button>
+        </div>
+      </div>
+
+      <!-- 모달 본문 -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- 모드 1: 주제/레벨별 자동 생성 -->
+        <div id="autoModePanel" class="space-y-5">
+          <div>
+            <label class="block text-xs font-bold text-indigoDeep uppercase tracking-wider mb-2">JLPT 레벨 선택</label>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button type="button" data-gen-level="N5" class="gen-level-btn py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-indigoDeep text-white border-indigoDeep">N5</button>
+              <button type="button" data-gen-level="N4" class="gen-level-btn py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">N4</button>
+              <button type="button" data-gen-level="N3" class="gen-level-btn py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">N3</button>
+              <button type="button" data-gen-level="N2" class="gen-level-btn py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">N2</button>
+              <button type="button" data-gen-level="N1" class="gen-level-btn py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">N1</button>
+              <button type="button" data-gen-level="혼합" class="gen-level-btn py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">혼합</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-indigoDeep uppercase tracking-wider mb-2">주제 선택</label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-gen-topic="일상" class="gen-topic-btn px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer bg-vermilion text-white border-vermilion">일상 생활</button>
+              <button type="button" data-gen-topic="여행" class="gen-topic-btn px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">여행 · 교통</button>
+              <button type="button" data-gen-topic="음식" class="gen-topic-btn px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">음식 · 요리</button>
+              <button type="button" data-gen-topic="감정" class="gen-topic-btn px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">감정 · 심리</button>
+              <button type="button" data-gen-topic="자연" class="gen-topic-btn px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">자연 · 계절</button>
+              <button type="button" data-gen-topic="비즈니스" class="gen-topic-btn px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer bg-washi text-indigoDeep border-lineWarm hover:bg-washiSoft">비즈니스 · 회사</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="customTopicInput" class="block text-xs font-bold text-indigoDeep uppercase tracking-wider mb-2">또는 원하는 주제 직접 입력 (선택)</label>
+            <input
+              id="customTopicInput"
+              type="text"
+              placeholder="예: 애니메이션 명대사, 일본 전통문화, 카페 주문, IT 개발..."
+              class="w-full px-4 py-2.5 rounded-xl bg-washi border border-lineWarm text-sm text-ink placeholder:text-inkMuted/70 focus:outline-none focus:ring-2 focus:ring-indigoDeep/20 focus:border-indigoDeep"
+            />
+            <p class="text-xs text-inkMuted mt-1.5">직접 주제를 입력하면 기존 단어와 중복되지 않는 10개를 해당 주제로 생성합니다.</p>
+          </div>
+        </div>
+
+        <!-- 모드 2: 단어 직접 입력 -->
+        <div id="customModePanel" class="hidden space-y-3">
+          <label for="customWordsTextarea" class="block text-xs font-bold text-indigoDeep uppercase tracking-wider">
+            외우고 싶은 단어 입력 (일본어 또는 한국어, 줄바꿈 또는 쉼표로 구분 · 최대 10개)
+          </label>
+          <textarea
+            id="customWordsTextarea"
+            rows="6"
+            placeholder="예시:&#10;図書館&#10;懐かしい&#10;傘&#10;약속&#10;바람, 바다, 별"
+            class="w-full p-4 rounded-xl bg-washi border border-lineWarm text-sm font-jp text-ink placeholder:text-inkMuted/70 focus:outline-none focus:ring-2 focus:ring-indigoDeep/20 focus:border-indigoDeep resize-none"
+          ></textarea>
+          <div class="flex items-center justify-between text-xs text-inkMuted">
+            <span>한국어로 입력해도 적절한 일본어 단어로 변환해 어원과 그림을 만들어 줍니다.</span>
+            <span id="customWordCountBadge" class="font-semibold text-indigoDeep bg-washiSoft px-2.5 py-1 rounded-lg">0 / 10개</span>
+          </div>
+        </div>
+
+        <!-- 에러 알림 박스 -->
+        <div id="apiErrorBox" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5">
+          <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          <div id="apiErrorMessage" class="flex-1"></div>
+        </div>
+
+        <!-- 로딩 상태 표시 -->
+        <div id="apiLoadingBox" class="hidden p-5 rounded-xl bg-washi border border-lineWarm text-center space-y-3">
+          <div class="w-10 h-10 mx-auto border-4 border-lineWarm border-t-vermilion rounded-full animate-spin"></div>
+          <div>
+            <p class="text-sm font-bold text-indigoDeep">단어와 어원 일러스트를 정성껏 그리고 있습니다...</p>
+            <p id="loadingSubText" class="text-xs text-inkMuted mt-1">10개의 예문, 어원 스토리, SVG 그림을 한 번에 생성하므로 10~20초 정도 소요될 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모달 푸터 -->
+      <div class="px-6 py-4 bg-washi border-t border-lineWarm flex items-center justify-end gap-2.5">
+        <button
+          id="cancelAddModalBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold text-inkMuted hover:bg-washiSoft transition-colors cursor-pointer"
+        >
+          취소
+        </button>
+        <button
+          id="submitGenerateBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-vermilion hover:bg-[#B23E26] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <span>단어 생성하고 추가하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       모달 3: 단어 상세 보기 (집중 학습 뷰)
+  ====================================================================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-indigoDeep/55 backdrop-blur-sm">
+    <div class="bg-washiCard w-full max-w-2xl rounded-2xl border border-lineWarm shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-washi border-b border-lineWarm flex items-center justify-between">
+        <div class="flex items-center gap-2" id="detailBadges"></div>
+        <button id="closeDetailModalBtn" type="button" class="p-2 rounded-xl text-inkMuted hover:bg-washiSoft hover:text-indigoDeep transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="detailModalBody" class="p-6 overflow-y-auto space-y-5">
+        <!-- JS로 상세 내용 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       모달 4: 커스텀 확인 모달 (alert/confirm 대체)
+  ====================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-indigoDeep/50 backdrop-blur-sm">
+    <div class="bg-washiCard w-full max-w-sm rounded-2xl border border-lineWarm shadow-2xl p-6 space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-indigoDeep">확인</h3>
+      <p id="confirmModalMessage" class="text-sm text-inkMuted leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-inkMuted hover:bg-washiSoft transition-colors cursor-pointer">취소</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-vermilion hover:bg-[#B23E26] text-white transition-colors cursor-pointer">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       애플리케이션 JavaScript (ES Module + Firebase v11 CDN)
+  ====================================================================== -->
+  <script type="module">
+    import { initializeApp, deleteApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      getDocs,
+      writeBatch,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // =========================================================================
+    // [중요] Firebase 설정 영역 (GitHub Pages 배포용)
+    // -------------------------------------------------------------------------
+    // Firebase 콘솔(https://console.firebase.google.com) > 프로젝트 설정 > 웹 앱에서
+    // 복사한 firebaseConfig 값을 아래 객체에 바로 붙여넣으면 모든 기기에서 자동 연결됩니다.
+    // 비워두어도 괜찮으며, 웹사이트 우측 상단 '설정(⚙️)' 버튼에서 직접 입력할 수도 있습니다.
+    // =========================================================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
-    // 기본 수록 6개 단어
+    // 로컬 저장소 키 상수
+    const WORDS_STORAGE_KEY = 'kotobae_jp_vocab_words_v2';
+    const FB_CONFIG_STORAGE_KEY = 'kotobae_firebase_config_v1';
+    const GEMINI_KEY_STORAGE_KEY = 'kotobae_gemini_api_key_v1';
+    const FIRESTORE_COLLECTION = 'kotobae_words';
+
+    // =========================================================================
+    // 1. 초기 추천 일본어 단어 10개 (커스텀 인라인 SVG 어원 일러스트 포함)
+    // =========================================================================
     const INITIAL_WORDS = [
       {
-        id: "w_akirameru",
-        word: "諦める",
-        reading: "あきらめる",
-        meaning: "포기하다, 단념하다",
-        pos: "동사",
-        etymology: "원래 한자 '諦(살필 체)'는 '사물의 도리를 환히 밝히다(明らめる)'라는 뜻에서 출발했습니다.\n상황을 냉정하게 직시하고 '아, 이건 안 되는구나'라고 납득한 뒤 미련을 내려놓는 데서 '포기하다'라는 뜻으로 발전했습니다.",
-        visualCaption: "흐린 안개를 걷어내고 사물의 도리를 환히 비춰 마음을 정리하는 모습",
-        svg: `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><circle cx="120" cy="65" r="34" fill="#fbbf24" fill-opacity="0.15"/><circle cx="120" cy="65" r="18" fill="#fbbf24"/><path d="M40 125 Q90 105 120 125 T200 125" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M120 25 L120 38 M120 92 L120 105 M80 65 L93 65 M147 65 L160 65" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-        examples: [
-          { jp: "最後まで諦めないで頑張ろう。", reading: "さいごまであきらめないでがんばろう。", ko: "마지막까지 포기하지 말고 힘내자." },
-          { jp: "雨なので今日の登山は諦めた。", reading: "あめなのできょうのとざんはあきらめた。", ko: "비가 와서 오늘 등산은 단념했다." }
-        ],
-        status: "unlearned",
-        createdAt: 1700000001
+        id: 'init-1',
+        createdAt: 1010,
+        word: '休む',
+        reading: 'やすむ',
+        meaning: '쉬다, 휴식하다',
+        level: 'N5',
+        category: '일상',
+        exampleJp: '木の下で少し休みましょう。',
+        exampleReading: 'きのしたで すこし やすみましょう。',
+        exampleKo: '나무 아래에서 잠깐 쉬도록 합시다.',
+        originTitle: '사람(亻)이 나무(木)에 기대어 쉬는 모습',
+        originText: '한자 休(쉴 휴)는 서 있는 사람(亻)과 큰 나무(木)가 합쳐진 글자입니다. 뜨거운 햇볕 아래 길을 걷던 나그네가 커다란 나무 그늘에 등을 기대고 한숨 돌리는 장면에서 "쉬다"라는 뜻이 태어났습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <ellipse cx="115" cy="118" rx="72" ry="11" fill="#E6DFC8"/>
+          <rect x="122" y="56" width="16" height="62" rx="4" fill="#8C5A3C"/>
+          <circle cx="130" cy="44" r="30" fill="#4A7C59"/>
+          <circle cx="105" cy="52" r="21" fill="#5D926C"/>
+          <circle cx="152" cy="54" r="20" fill="#3F6E51"/>
+          <circle cx="94" cy="74" r="10" fill="#1F2A44"/>
+          <path d="M96 86 C104 90, 114 96, 118 116 L90 116 C88 102, 89 92, 96 86 Z" fill="#C84B31"/>
+          <path d="M88 115 L70 115" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/>
+          <text x="20" y="34" font-size="18" font-weight="700" fill="#1F2A44">亻 + 木 = 休</text>
+          <text x="165" y="28" font-size="12" font-weight="600" fill="#8C5A3C">Zzz</text>
+        </svg>`,
+        memorized: false,
       },
       {
-        id: "w_natsukashii",
-        word: "懐かしい",
-        reading: "なつかしい",
-        meaning: "그립다, 정겹다",
-        pos: "い형용사",
-        etymology: "동사 '懐く(なつく, 정이 들어 가까이 따르다)'에서 파생된 형용사입니다.\n마음속 품(懐, 품 회)에 소중히 간직해 온 옛 기억이나 사람에게 다시 가까이 다가가고 싶은 따뜻한 그리움을 뜻합니다.",
-        visualCaption: "마음속 깊은 품에 오래된 앨범과 따뜻한 빛을 간직한 모습",
-        svg: `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><path d="M120 132 C70 98 55 68 80 48 C96 36 112 46 120 58 C128 46 144 36 160 48 C185 68 170 98 120 132 Z" fill="#f43f5e" fill-opacity="0.22" stroke="#fb7185" stroke-width="2.5"/><circle cx="120" cy="82" r="14" fill="#fde047" fill-opacity="0.85"/></svg>`,
-        examples: [
-          { jp: "この曲を聴くと高校時代が懐かしい。", reading: "このきょくをきくとこうこうじだいがなつかしい。", ko: "이 곡을 들으면 고등학교 시절이 그립다." },
-          { jp: "懐かしい友達から連絡が来た。", reading: "なつかしいともだちかられんらくがきた。", ko: "그리운 친구에게서 연락이 왔다." }
-        ],
-        status: "unlearned",
-        createdAt: 1700000002
+        id: 'init-2',
+        createdAt: 1009,
+        word: '聞く',
+        reading: 'きく',
+        meaning: '듣다, 묻다',
+        level: 'N5',
+        category: '일상',
+        exampleJp: '毎朝、音楽を聞きながら歩きます。',
+        exampleReading: 'まいあさ、おんがくを ききながら あるきます。',
+        exampleKo: '매일 아침 음악을 들으면서 걷습니다.',
+        originTitle: '문(門) 틈에 귀(耳)를 대고 소리를 듣는 모습',
+        originText: '한자 聞(들을 문)은 양쪽으로 열리는 문(門) 안에 귀(耳)가 들어 있는 모양입니다. 방문 너머에서 들려오는 이야기에 귀를 기울이는 모습을 그대로 그려내어 "듣다"라는 의미를 가지게 되었습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <rect x="64" y="24" width="42" height="94" rx="4" fill="#D9C3A3" stroke="#8C5A3C" stroke-width="2.5"/>
+          <rect x="114" y="24" width="42" height="94" rx="4" fill="#D9C3A3" stroke="#8C5A3C" stroke-width="2.5"/>
+          <rect x="106" y="24" width="8" height="94" fill="#1F2A44" opacity="0.18"/>
+          <circle cx="96" cy="72" r="3" fill="#8C5A3C"/>
+          <circle cx="124" cy="72" r="3" fill="#8C5A3C"/>
+          <path d="M108 54 C96 54, 93 74, 104 84 C110 89, 118 84, 118 74 C118 62, 114 54, 108 54 Z" fill="#F4C7A1" stroke="#C84B31" stroke-width="2.5"/>
+          <path d="M108 62 C104 65, 104 75, 110 77" fill="none" stroke="#C84B31" stroke-width="2" stroke-linecap="round"/>
+          <path d="M166 56 Q178 70 166 84" fill="none" stroke="#C84B31" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M175 48 Q192 70 175 92" fill="none" stroke="#C84B31" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+          <text x="16" y="28" font-size="16" font-weight="700" fill="#1F2A44">門 + 耳 = 聞</text>
+        </svg>`,
+        memorized: false,
       },
       {
-        id: "w_kehai",
-        word: "気配",
-        reading: "けはい",
-        meaning: "기척, 낌새, 분위기",
-        pos: "명사",
-        etymology: "'気(기운 기)'와 '配(나눌 배)'가 합쳐진 말로, 보이지 않는 기운이 주변 공간에 은은하게 퍼져 배치되어 있다는 뜻입니다.\n눈에 직접 보이지 않아도 피부로 느껴지는 사람의 인기척이나 상황의 낌새를 가리킵니다.",
-        visualCaption: "보이지 않는 파동과 기운이 주변 공간에 은은히 번지는 모습",
-        svg: `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><circle cx="120" cy="80" r="10" fill="#818cf8"/><circle cx="120" cy="80" r="28" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/><circle cx="120" cy="80" r="48" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-opacity="0.6"/><circle cx="120" cy="80" r="68" fill="none" stroke="#4f46e5" stroke-width="1" stroke-opacity="0.35"/></svg>`,
-        examples: [
-          { jp: "後ろに誰かの気配を感じた。", reading: "うしろにだれかのけはいをかんじた。", ko: "등 뒤에 누군가의 인기척을 느꼈다." },
-          { jp: "雨が降りそうな気配がする。", reading: "あめがふりそうなけはいがする。", ko: "비가 내릴 것 같은 낌새가 든다." }
-        ],
-        status: "unlearned",
-        createdAt: 1700000003
+        id: 'init-3',
+        createdAt: 1008,
+        word: '見る',
+        reading: 'みる',
+        meaning: '보다, 구경하다',
+        level: 'N5',
+        category: '일상',
+        exampleJp: '窓からきれいな星空を見ました。',
+        exampleReading: 'まどから きれいな ほしぞらを みました。',
+        exampleKo: '창문으로 아름다운 별밤을 보았습니다.',
+        originTitle: '큰 눈(目)을 강조한 사람(儿)의 모습',
+        originText: '한자 見(볼 견)은 위쪽의 눈(目)과 아래쪽의 걸어가는 사람 다리(儿)가 결합된 글자입니다. 몸 전체보다 눈을 크게 그려 넣어 무언가를 유심히 바라보는 동작을 직관적으로 표현했습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <ellipse cx="110" cy="52" rx="44" ry="22" fill="#FFFFFF" stroke="#1F2A44" stroke-width="3"/>
+          <circle cx="110" cy="52" r="14" fill="#1F2A44"/>
+          <circle cx="115" cy="47" r="4" fill="#FFFFFF"/>
+          <path d="M96 76 L84 118" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
+          <path d="M124 76 L132 114 L148 114" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M160 44 L182 36 M163 52 L188 52 M160 60 L182 68" stroke="#C84B31" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="16" y="28" font-size="16" font-weight="700" fill="#1F2A44">目 + 儿 = 見</text>
+        </svg>`,
+        memorized: false,
       },
       {
-        id: "w_afureru",
-        word: "溢れる",
-        reading: "あふれる",
-        meaning: "넘치다, 가득 차다",
-        pos: "동사",
-        etymology: "물수변(氵)에 '더할 익(益)'이 결합한 한자로, 그릇에 물이 가득 차서 바깥으로 흘러넘치는 모양을 본떴습니다.\n액체뿐만 아니라 감정, 눈물, 자신감, 활기가 주체할 수 없이 흘러넘칠 때도 자주 씁니다.",
-        visualCaption: "컵의 테두리를 넘어 맑은 물방울이 흘러넘치는 모습",
-        svg: `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><path d="M80 55 L88 128 L152 128 L160 55" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round"/><path d="M82 62 Q120 52 158 62 L152 126 L88 126 Z" fill="#0ea5e9" fill-opacity="0.45"/><path d="M158 62 Q176 72 174 96" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><circle cx="174" cy="108" r="3.5" fill="#38bdf8"/></svg>`,
-        examples: [
-          { jp: "会場は笑顔と活気に溢れていた。", reading: "かいじょうはえがおとかっきにあふれていた。", ko: "행사장은 웃음과 활기로 넘쳐 있었다." },
-          { jp: "コップから水が溢れそうだ。", reading: "コップからみずがあふれそうだ。", ko: "컵에서 물이 넘칠 것 같다." }
-        ],
-        status: "unlearned",
-        createdAt: 1700000004
+        id: 'init-4',
+        createdAt: 1007,
+        word: '好む',
+        reading: 'このむ',
+        meaning: '좋아하다, 즐기다',
+        level: 'N3',
+        category: '감정',
+        exampleJp: '父は静かな場所を好みます。',
+        exampleReading: 'ちちは しずかな ばしょを このみます。',
+        exampleKo: '아버지는 조용한 장소를 좋아하십니다.',
+        originTitle: '어머니(女)가 아이(子)를 품에 안은 모습',
+        originText: '한자 好(좋을 호)는 여자(女)와 아이(子)가 나란히 선 글자입니다. 어머니가 어린아이를 사랑스럽게 안아 주는 따뜻한 모습에서 "사랑하다", "좋아하다"라는 뜻이 유래했습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <circle cx="88" cy="54" r="14" fill="#1F2A44"/>
+          <path d="M68 116 C68 82, 76 72, 88 72 C100 72, 108 82, 108 116 Z" fill="#334466"/>
+          <circle cx="134" cy="68" r="10" fill="#C84B31"/>
+          <path d="M120 116 C120 92, 125 82, 134 82 C143 82, 148 92, 148 116 Z" fill="#E68A73"/>
+          <path d="M112 34 C112 27, 102 25, 102 33 C102 40, 112 46, 112 46 C112 46, 122 40, 122 33 C122 25, 112 27, 112 34 Z" fill="#C84B31"/>
+          <text x="16" y="28" font-size="16" font-weight="700" fill="#1F2A44">女 + 子 = 好</text>
+        </svg>`,
+        memorized: false,
       },
       {
-        id: "w_setsunai",
-        word: "切ない",
-        reading: "せつない",
-        meaning: "애절하다, 가슴 아프다, 답답하다",
-        pos: "い형용사",
-        etymology: "'칼로 베어내는 듯하다(切)'라는 뜻에서 유래했습니다.\n그리움이나 안타까움 때문에 가슴이 꽉 조여 오고 에이는 듯한 아련한 통증을 표현할 때 쓰는 감성적인 형용사입니다.",
-        visualCaption: "가슴 한가운데를 스치는 예리한 초승달빛과 흩날리는 조각",
-        svg: `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><path d="M135 35 A45 45 0 1 0 135 125 A35 35 0 1 1 135 35 Z" fill="#c084fc" fill-opacity="0.8"/><line x1="75" y1="115" x2="165" y2="45" stroke="#f472b6" stroke-width="2" stroke-dasharray="5 3"/></svg>`,
-        examples: [
-          { jp: "別れのシーンがとても切なかった。", reading: "わかれのシーンがとてもせつなかった。", ko: "이별 장면이 너무 애절했다." },
-          { jp: "胸が締め付けられるほど切ない恋。", reading: "むねがしめつけられるほどせつないこい。", ko: "가슴이 조여 올 정도로 애틋한 사랑." }
-        ],
-        status: "unlearned",
-        createdAt: 1700000005
+        id: 'init-5',
+        createdAt: 1006,
+        word: '明るい',
+        reading: 'あかるい',
+        meaning: '밝다, 환하다',
+        level: 'N5',
+        category: '자연',
+        exampleJp: 'この部屋は南向きでとても明るいです。',
+        exampleReading: 'この へやは みなみむきで とても あかるいです。',
+        exampleKo: '이 방은 남향이라서 매우 밝습니다.',
+        originTitle: '낮의 태양(日)과 밤의 달(月)이 함께 빛나는 모습',
+        originText: '한자 明(밝을 명)은 해(日)와 달(月)이 나란히 놓인 글자입니다. 원래는 창문(囧)으로 달빛이 스며드는 모습에서 출발해, 해와 달이 세상을 환하게 비추는 "밝다"의 의미로 굳어졌습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#1F2A44"/>
+          <circle cx="78" cy="74" r="24" fill="#F4A261"/>
+          <g stroke="#F4A261" stroke-width="3" stroke-linecap="round">
+            <line x1="78" y1="38" x2="78" y2="44"/><line x1="78" y1="104" x2="78" y2="110"/>
+            <line x1="42" y1="74" x2="48" y2="74"/><line x1="108" y1="74" x2="114" y2="74"/>
+            <line x1="53" y1="49" x2="58" y2="54"/><line x1="98" y1="94" x2="103" y2="99"/>
+            <line x1="103" y1="49" x2="98" y2="54"/><line x1="58" y1="94" x2="53" y2="99"/>
+          </g>
+          <path d="M158 52 A24 24 0 1 0 158 96 A18 18 0 1 1 158 52 Z" fill="#FCEFB4"/>
+          <text x="16" y="26" font-size="16" font-weight="700" fill="#F8F5EE">日 + 月 = 明</text>
+        </svg>`,
+        memorized: false,
       },
       {
-        id: "w_tashikameru",
-        word: "確かめる",
-        reading: "たしかめる",
-        meaning: "확인하다, 확실히 하다",
-        pos: "동사",
-        etymology: "'확실하다(確か)'에 동사를 만드는 접미사 '-める'가 붙은 말입니다.\n돌(石)처럼 단단하고 흔들림이 없는지 직접 두드려 보고 사실 여부를 분명하게 점검한다는 의미를 담고 있습니다.",
-        visualCaption: "돋보기로 핵심 포인트를 정확히 비춰 체크하는 모습",
-        svg: `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><circle cx="110" cy="72" r="32" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-width="3"/><line x1="133" y1="95" x2="162" y2="124" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><path d="M97 72 L106 81 L124 63" fill="none" stroke="#6ee7b7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-        examples: [
-          { jp: "出発前に鍵を閉めたか確かめた。", reading: "しゅっぱつまえにかぎをしめたかたしかめた。", ko: "출발 전에 열쇠를 잠갔는지 확인했다." },
-          { jp: "自分の目で事実を確かめたい。", reading: "じぶんのめでじじつをたしかめたい。", ko: "내 눈으로 사실을 확인하고 싶다." }
-        ],
-        status: "unlearned",
-        createdAt: 1700000006
-      }
+        id: 'init-6',
+        createdAt: 1005,
+        word: '桜',
+        reading: 'さくら',
+        meaning: '벚꽃, 벚나무',
+        level: 'N4',
+        category: '자연',
+        exampleJp: '春になると公園の桜が満開になります。',
+        exampleReading: 'はるに なると こうえんの さくらが まんかいに なります。',
+        exampleKo: '봄이 되면 공원의 벚꽃이 만개합니다.',
+        originTitle: '나무(木) 위에 화려한 꽃장식(ツ+女)이 피어난 모습',
+        originText: '옛 한자 櫻의 오른쪽 嬰은 여인이 목에 걸던 구슬 목걸이를 뜻합니다. 나무(木) 가지마다 보석 목걸이처럼 겹겹이 피어난 꽃이 바로 벚꽃이며, 논밭의 신(さ)이 머무는 자리(くら)라는 아름다운 어원설도 전해집니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FDF6F6"/>
+          <path d="M25 118 Q95 92 178 48" fill="none" stroke="#6E4A35" stroke-width="8" stroke-linecap="round"/>
+          <path d="M98 84 Q126 96 154 94" fill="none" stroke="#6E4A35" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(115,64)">
+            <circle cx="0" cy="-12" r="9" fill="#F7B7C4"/><circle cx="11" cy="-3" r="9" fill="#F7B7C4"/>
+            <circle cx="7" cy="10" r="9" fill="#F7B7C4"/><circle cx="-7" cy="10" r="9" fill="#F7B7C4"/>
+            <circle cx="-11" cy="-3" r="9" fill="#F7B7C4"/><circle cx="0" cy="0" r="5" fill="#E05D78"/>
+          </g>
+          <g transform="translate(162,48) scale(0.75)">
+            <circle cx="0" cy="-12" r="9" fill="#FAD2DB"/><circle cx="11" cy="-3" r="9" fill="#FAD2DB"/>
+            <circle cx="7" cy="10" r="9" fill="#FAD2DB"/><circle cx="-7" cy="10" r="9" fill="#FAD2DB"/>
+            <circle cx="-11" cy="-3" r="9" fill="#FAD2DB"/><circle cx="0" cy="0" r="5" fill="#E05D78"/>
+          </g>
+          <ellipse cx="62" cy="54" rx="6" ry="3" transform="rotate(-25 62 54)" fill="#F7B7C4"/>
+          <ellipse cx="182" cy="86" rx="5" ry="2.5" transform="rotate(30 182 86)" fill="#F7B7C4"/>
+          <text x="16" y="28" font-size="16" font-weight="700" fill="#1F2A44">木 + 꽃장식 = 桜</text>
+        </svg>`,
+        memorized: false,
+      },
+      {
+        id: 'init-7',
+        createdAt: 1004,
+        word: 'ありがとう',
+        reading: 'ありがとう',
+        meaning: '고맙습니다, 감사합니다',
+        level: 'N5',
+        category: '일상',
+        exampleJp: 'いつも助けてくれて本当にありがとう。',
+        exampleReading: 'いつも たすけて くれて ほんとうに ありがとう。',
+        exampleKo: '항상 도와줘서 정말 고마워.',
+        originTitle: '있기 어려운 기적(有り難し)에서 온 말',
+        originText: 'ありがとう의 어원은 한자 有り難し(ありがたし, 존재하기 어렵다)입니다. 당연한 것이 아니라 "세상에 좀처럼 일어나기 힘든 귀하고 소중한 일"이라는 뜻이 점차 상대의 친절에 감사하는 인사말로 발전했습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <polygon points="110,30 138,56 110,98 82,56" fill="#E9B84A" stroke="#B67E1E" stroke-width="2.5"/>
+          <polygon points="110,30 124,56 110,98 96,56" fill="#F7D774"/>
+          <line x1="82" y1="56" x2="138" y2="56" stroke="#B67E1E" stroke-width="2"/>
+          <path d="M62 96 Q84 114 110 112 Q136 114 158 96" fill="none" stroke="#C84B31" stroke-width="5" stroke-linecap="round"/>
+          <g stroke="#E9B84A" stroke-width="2.5" stroke-linecap="round">
+            <line x1="110" y1="14" x2="110" y2="21"/>
+            <line x1="68" y1="36" x2="74" y2="41"/>
+            <line x1="152" y1="36" x2="146" y2="41"/>
+          </g>
+          <text x="16" y="26" font-size="14" font-weight="700" fill="#1F2A44">有り難し (귀한 기적)</text>
+        </svg>`,
+        memorized: false,
+      },
+      {
+        id: 'init-8',
+        createdAt: 1003,
+        word: '食べる',
+        reading: 'たべる',
+        meaning: '먹다',
+        level: 'N5',
+        category: '음식',
+        exampleJp: '昼ごはんに温かいラーメンを食べました。',
+        exampleReading: 'ひるごはんに あたたかい ラーメンを たべました。',
+        exampleKo: '점심으로 따뜻한 라멘을 먹었습니다.',
+        originTitle: '뚜껑(亼)을 덮은 따뜻한 밥그릇(良)의 모습',
+        originText: '한자 食(먹을 식)은 위쪽의 뚜껑(亼)과 아래쪽의 음식을 가득 담은 그릇(良)을 본뜬 글자입니다. 일본어 食べる는 원래 "받다"라는 뜻의 賜ぶ(たぶ)에서 유래해, 귀한 음식을 감사히 받아먹는다는 의미를 담고 있습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <path d="M64 78 A46 34 0 0 0 156 78 Z" fill="#1F2A44"/>
+          <rect x="92" y="108" width="36" height="8" rx="3" fill="#1F2A44"/>
+          <path d="M70 78 Q110 52 150 78 Z" fill="#FFFFFF" stroke="#E5DEC9" stroke-width="2"/>
+          <path d="M76 52 L110 30 L144 52" fill="none" stroke="#C84B31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M96 58 Q92 50 96 44 M110 54 Q106 46 110 40 M124 58 Q120 50 124 44" fill="none" stroke="#B5AA92" stroke-width="2" stroke-linecap="round"/>
+          <text x="16" y="28" font-size="16" font-weight="700" fill="#1F2A44">뚜껑 + 밥그릇 = 食</text>
+        </svg>`,
+        memorized: false,
+      },
+      {
+        id: 'init-9',
+        createdAt: 1002,
+        word: '歩く',
+        reading: 'あるく',
+        meaning: '걷다',
+        level: 'N5',
+        category: '일상',
+        exampleJp: '駅から家まで十五分ほど歩きます。',
+        exampleReading: 'えきから いえまで じゅうごふん ほど あるきます。',
+        exampleKo: '역에서 집까지 15분 정도 걷습니다.',
+        originTitle: '왼발과 오른발(止+止)이 번갈아 나아가는 모습',
+        originText: '한자 歩(걸음 보)는 원래 발바닥 모양인 止(그칠 지) 두 개를 위아래로 엇갈리게 배치한 글자입니다. 왼발과 오른발을 한 걸음씩 번갈아 내딛으며 앞으로 걸어가는 장면을 생생하게 그려냈습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <path d="M30 112 Q110 92 195 40" fill="none" stroke="#E5DEC9" stroke-width="18" stroke-linecap="round"/>
+          <g transform="translate(68,94) rotate(-22)">
+            <ellipse cx="0" cy="0" rx="14" ry="8" fill="#1F2A44"/>
+            <circle cx="18" cy="-4" r="3" fill="#1F2A44"/><circle cx="19" cy="2" r="2.5" fill="#1F2A44"/>
+          </g>
+          <g transform="translate(112,78) rotate(-22)">
+            <ellipse cx="0" cy="0" rx="14" ry="8" fill="#C84B31"/>
+            <circle cx="18" cy="-4" r="3" fill="#C84B31"/><circle cx="19" cy="2" r="2.5" fill="#C84B31"/>
+          </g>
+          <g transform="translate(154,54) rotate(-22)">
+            <ellipse cx="0" cy="0" rx="14" ry="8" fill="#1F2A44"/>
+            <circle cx="18" cy="-4" r="3" fill="#1F2A44"/><circle cx="19" cy="2" r="2.5" fill="#1F2A44"/>
+          </g>
+          <text x="16" y="28" font-size="16" font-weight="700" fill="#1F2A44">왼발 + 오른발 = 歩</text>
+        </svg>`,
+        memorized: false,
+      },
+      {
+        id: 'init-10',
+        createdAt: 1001,
+        word: '考える',
+        reading: 'かんがえる',
+        meaning: '생각하다, 고민하다',
+        level: 'N4',
+        category: '일상',
+        exampleJp: '将来のことについてよく考えています。',
+        exampleReading: 'しょうらいの ことに ついて よく かんがえています。',
+        exampleKo: '장래의 일에 대해 깊이 생각하고 있습니다.',
+        originTitle: '지혜로운 어르신(耂)이 깊이 궁리하는 모습',
+        originText: '한자 考(생각할 고)의 윗부분(耂)은 허리가 굽은 노인(老)을, 아랫부분(丂)은 지팡이나 말이 천천히 나오는 모습을 뜻합니다. 인생 경험이 풍부한 어르신이 차분히 곱씹어 판단하는 모습에서 "깊이 생각하다"라는 뜻이 생겼습니다.',
+        svg: `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+          <circle cx="84" cy="64" r="16" fill="#E8DCCB" stroke="#1F2A44" stroke-width="2.5"/>
+          <path d="M68 60 Q84 44 100 60" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2"/>
+          <path d="M66 116 C66 90, 74 82, 84 82 C94 82, 102 90, 102 116 Z" fill="#334466"/>
+          <line x1="108" y1="74" x2="108" y2="116" stroke="#8C5A3C" stroke-width="4" stroke-linecap="round"/>
+          <path d="M108 74 Q116 70 116 78" fill="none" stroke="#8C5A3C" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="122" cy="54" r="4" fill="#C84B31" opacity="0.5"/>
+          <circle cx="134" cy="46" r="6" fill="#C84B31" opacity="0.7"/>
+          <ellipse cx="164" cy="42" rx="28" ry="18" fill="#FFFFFF" stroke="#C84B31" stroke-width="2.5"/>
+          <text x="155" y="48" font-size="18" font-weight="700" fill="#C84B31">?</text>
+          <text x="16" y="28" font-size="16" font-weight="700" fill="#1F2A44">老(지혜) + 丂 = 考</text>
+        </svg>`,
+        memorized: false,
+      },
     ];
 
-    // 상태 관리
-    const STORAGE_KEY = "jp_etymology_vocab_v2";
-    const API_KEY_STORAGE = "gemini_user_api_key_v1";
-    let words = [];
-    let currentIndex = 0;
-    let currentFilter = "all";
-    let searchQuery = "";
-    let showFurigana = true;
-    let testMode = false;
-    let testRevealed = false;
-    let dbRef = null;
-    let cachedModelName = null;
+    // =========================================================================
+    // 2. 애플리케이션 상태 및 Firebase 인스턴스
+    // =========================================================================
+    let firebaseApp = null;
+    let firestoreDb = null;
+    let unsubscribeSnapshot = null;
 
-    // 배치 생성 큐 상태
-    let queueItems = [];
-    let isQueueRunning = false;
-    let queueAbortFlag = false;
-    let queueStartTime = 0;
-    let queueTimerInterval = null;
+    const state = {
+      words: [],
+      searchQuery: '',
+      levelFilter: 'ALL',
+      unmemorizedOnly: false,
+      hideReading: false,
+      hideMeaning: false,
+      // 단어 추가 모달
+      modalTab: 'auto',
+      genLevel: 'N5',
+      genTopic: '일상',
+      isGenerating: false,
+      // 설정 모달
+      fbInputTab: 'json', // 'json' | 'fields'
+      syncMode: 'local', // 'local' | 'connecting' | 'cloud' | 'error'
+      activeFirebaseConfig: null,
+      geminiApiKey: '',
+      // 확인 모달
+      pendingConfirmAction: null,
+    };
 
-    const $ = (id) => document.getElementById(id);
+    // DOM 요소 캐싱
+    const els = {
+      vocabGrid: document.getElementById('vocabGrid'),
+      emptyState: document.getElementById('emptyState'),
+      totalCountText: document.getElementById('totalCountText'),
+      memorizedCountText: document.getElementById('memorizedCountText'),
+      progressPercentText: document.getElementById('progressPercentText'),
+      progressBarFill: document.getElementById('progressBarFill'),
+      searchInput: document.getElementById('searchInput'),
+      levelFilterBtns: document.querySelectorAll('.level-filter-btn'),
+      unmemorizedOnlyCheckbox: document.getElementById('unmemorizedOnlyCheckbox'),
+      toggleHideReadingBtn: document.getElementById('toggleHideReadingBtn'),
+      toggleHideMeaningBtn: document.getElementById('toggleHideMeaningBtn'),
+      maskHintText: document.getElementById('maskHintText'),
+      clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+      // 동기화 배지
+      syncStatusBadge: document.getElementById('syncStatusBadge'),
+      syncStatusDot: document.getElementById('syncStatusDot'),
+      syncStatusText: document.getElementById('syncStatusText'),
+      // 설정 모달
+      settingsModal: document.getElementById('settingsModal'),
+      openSettingsModalBtn: document.getElementById('openSettingsModalBtn'),
+      closeSettingsModalBtn: document.getElementById('closeSettingsModalBtn'),
+      cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+      geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
+      toggleGeminiKeyVisBtn: document.getElementById('toggleGeminiKeyVisBtn'),
+      geminiKeyStatusBadge: document.getElementById('geminiKeyStatusBadge'),
+      fbModalStatusBadge: document.getElementById('fbModalStatusBadge'),
+      fbTabJsonBtn: document.getElementById('fbTabJsonBtn'),
+      fbTabFieldsBtn: document.getElementById('fbTabFieldsBtn'),
+      fbJsonPanel: document.getElementById('fbJsonPanel'),
+      fbFieldsPanel: document.getElementById('fbFieldsPanel'),
+      firebaseJsonTextarea: document.getElementById('firebaseJsonTextarea'),
+      fbFieldApiKey: document.getElementById('fbFieldApiKey'),
+      fbFieldAuthDomain: document.getElementById('fbFieldAuthDomain'),
+      fbFieldProjectId: document.getElementById('fbFieldProjectId'),
+      fbFieldStorageBucket: document.getElementById('fbFieldStorageBucket'),
+      fbFieldSenderId: document.getElementById('fbFieldSenderId'),
+      fbFieldAppId: document.getElementById('fbFieldAppId'),
+      disconnectFirebaseBtn: document.getElementById('disconnectFirebaseBtn'),
+      settingsErrorBox: document.getElementById('settingsErrorBox'),
+      // 추가 모달
+      addModal: document.getElementById('addModal'),
+      openAddModalBtn: document.getElementById('openAddModalBtn'),
+      closeAddModalBtn: document.getElementById('closeAddModalBtn'),
+      cancelAddModalBtn: document.getElementById('cancelAddModalBtn'),
+      missingApiKeyBanner: document.getElementById('missingApiKeyBanner'),
+      goToSettingsFromAddBtn: document.getElementById('goToSettingsFromAddBtn'),
+      tabAutoBtn: document.getElementById('tabAutoBtn'),
+      tabCustomBtn: document.getElementById('tabCustomBtn'),
+      autoModePanel: document.getElementById('autoModePanel'),
+      customModePanel: document.getElementById('customModePanel'),
+      genLevelBtns: document.querySelectorAll('.gen-level-btn'),
+      genTopicBtns: document.querySelectorAll('.gen-topic-btn'),
+      customTopicInput: document.getElementById('customTopicInput'),
+      customWordsTextarea: document.getElementById('customWordsTextarea'),
+      customWordCountBadge: document.getElementById('customWordCountBadge'),
+      submitGenerateBtn: document.getElementById('submitGenerateBtn'),
+      apiErrorBox: document.getElementById('apiErrorBox'),
+      apiErrorMessage: document.getElementById('apiErrorMessage'),
+      apiLoadingBox: document.getElementById('apiLoadingBox'),
+      loadingSubText: document.getElementById('loadingSubText'),
+      // 상세 모달
+      detailModal: document.getElementById('detailModal'),
+      closeDetailModalBtn: document.getElementById('closeDetailModalBtn'),
+      detailBadges: document.getElementById('detailBadges'),
+      detailModalBody: document.getElementById('detailModalBody'),
+      // 확인 모달
+      confirmModal: document.getElementById('confirmModal'),
+      confirmModalTitle: document.getElementById('confirmModalTitle'),
+      confirmModalMessage: document.getElementById('confirmModalMessage'),
+      confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+      confirmOkBtn: document.getElementById('confirmOkBtn'),
+      openResetModalBtn: document.getElementById('openResetModalBtn'),
+      // 토스트
+      toastContainer: document.getElementById('toastContainer'),
+    };
 
-    function init() {
-      loadLocalWords();
-      initFirebase();
-      updateApiKeyIndicator();
-      bindEvents();
-      renderAll();
+    // =========================================================================
+    // 3. 유틸리티 함수 (LocalStorage, Config 파싱, XSS 방지, SVG 정제, TTS, 토스트)
+    // =========================================================================
+    function isValidFirebaseConfig(cfg) {
+      return Boolean(cfg && typeof cfg === 'object' && cfg.apiKey && cfg.projectId && cfg.appId);
+    }
+
+    /**
+     * 사용자가 Firebase 콘솔에서 복사한 JS 객체 리터럴이나 JSON 문자열을 유연하게 파싱합니다.
+     */
+    function parseFirebaseConfigInput(rawText) {
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) return null;
+
+      // 1) 순수 JSON 파싱 시도
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (isValidFirebaseConfig(parsed)) return parsed;
+      } catch (_) {
+        // 2) JS 객체 리터럴 형태(const firebaseConfig = { apiKey: "...", ... }) 정규식 추출
+      }
+
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+      const extracted = {};
+      for (const key of keys) {
+        const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
+        const match = trimmed.match(regex);
+        if (match && match[1]) {
+          extracted[key] = match[1].trim();
+        }
+      }
+      return isValidFirebaseConfig(extracted) ? extracted : null;
     }
 
     function loadLocalWords() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(WORDS_STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            words = parsed;
-            return;
+            return parsed;
           }
         }
-      } catch (e) { console.error(e); }
-      words = [...INITIAL_WORDS];
-      saveWords(false);
+      } catch (err) {
+        console.error('로컬 단어 불러오기 오류:', err);
+      }
+      return JSON.parse(JSON.stringify(INITIAL_WORDS));
     }
 
-    function initFirebase() {
-      if (!firebaseConfig || !firebaseConfig.databaseURL || !firebaseConfig.apiKey) {
-        setSyncStatus(false, "로컬 저장 모드");
+    function saveLocalWords(words) {
+      try {
+        localStorage.setItem(WORDS_STORAGE_KEY, JSON.stringify(words));
+      } catch (err) {
+        console.error('로컬 단어 저장 오류:', err);
+      }
+    }
+
+    function loadSavedFirebaseConfig() {
+      // 1순위: 브라우저 설정 모달에서 저장한 Config
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (isValidFirebaseConfig(parsed)) return parsed;
+        }
+      } catch (_) {}
+      // 2순위: 코드 상단 USER_FIREBASE_CONFIG
+      if (isValidFirebaseConfig(USER_FIREBASE_CONFIG)) {
+        return { ...USER_FIREBASE_CONFIG };
+      }
+      return null;
+    }
+
+    function loadGeminiApiKey() {
+      try {
+        return (localStorage.getItem(GEMINI_KEY_STORAGE_KEY) || '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function buildFallbackSvg(word, originTitle) {
+      const safeWord = escapeHtml((word || '語').slice(0, 6));
+      const safeTitle = escapeHtml((originTitle || '단어의 기원 일러스트').slice(0, 20));
+      return `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+        <rect width="220" height="140" rx="12" fill="#FBF8F1"/>
+        <rect x="10" y="10" width="200" height="120" rx="8" fill="none" stroke="#E5DEC9" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="110" cy="60" r="34" fill="#FDF1EE" stroke="#C84B31" stroke-width="2"/>
+        <text x="110" y="69" text-anchor="middle" font-size="24" font-weight="700" fill="#1F2A44">${safeWord}</text>
+        <text x="110" y="114" text-anchor="middle" font-size="11" font-weight="500" fill="#66625A">${safeTitle}</text>
+      </svg>`;
+    }
+
+    function sanitizeSvg(rawSvg, word, originTitle) {
+      if (!rawSvg || typeof rawSvg !== 'string') {
+        return buildFallbackSvg(word, originTitle);
+      }
+      try {
+        let cleaned = rawSvg
+          .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+          .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '')
+          .replace(/javascript:/gi, '')
+          .trim();
+
+        const svgMatch = cleaned.match(/<svg[\s\S]*?<\/svg>/i);
+        if (!svgMatch) return buildFallbackSvg(word, originTitle);
+        cleaned = svgMatch[0];
+
+        const parser = new DOMParser();
+        const docParsed = parser.parseFromString(cleaned, 'image/svg+xml');
+        if (docParsed.querySelector('parsererror')) {
+          return buildFallbackSvg(word, originTitle);
+        }
+        const svgEl = docParsed.querySelector('svg');
+        if (!svgEl) return buildFallbackSvg(word, originTitle);
+
+        if (!svgEl.getAttribute('viewBox')) {
+          svgEl.setAttribute('viewBox', '0 0 220 140');
+        }
+        svgEl.removeAttribute('width');
+        svgEl.removeAttribute('height');
+        svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+        return new XMLSerializer().serializeToString(svgEl);
+      } catch (_) {
+        return buildFallbackSvg(word, originTitle);
+      }
+    }
+
+    // Web Speech API 일본어 발음 듣기
+    let activeSpeakBtn = null;
+    function speakJapanese(text, buttonEl) {
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저는 음성 재생(Web Speech API)을 지원하지 않습니다.', 'error');
         return;
       }
       try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
+        window.speechSynthesis.cancel();
+        if (activeSpeakBtn) {
+          activeSpeakBtn.classList.remove('speaking-btn');
+          activeSpeakBtn = null;
         }
-        dbRef = firebase.database().ref("jp_vocab_app/words");
-        dbRef.on("value", (snapshot) => {
-          const val = snapshot.val();
-          if (val && Array.isArray(val) && val.length > 0) {
-            words = val;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-            if (currentIndex >= words.length) currentIndex = Math.max(0, words.length - 1);
-            renderAll();
-          } else if (!val && words.length > 0) {
-            dbRef.set(words);
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ja-JP';
+        utterance.rate = 0.92;
+        utterance.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const jpVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
+        if (jpVoice) utterance.voice = jpVoice;
+
+        if (buttonEl) {
+          activeSpeakBtn = buttonEl;
+          buttonEl.classList.add('speaking-btn');
+        }
+
+        const clearState = () => {
+          if (buttonEl) buttonEl.classList.remove('speaking-btn');
+          if (activeSpeakBtn === buttonEl) activeSpeakBtn = null;
+        };
+        utterance.onend = clearState;
+        utterance.onerror = clearState;
+
+        window.speechSynthesis.speak(utterance);
+      } catch (_) {
+        showToast('발음 재생 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const bgClass =
+        type === 'success'
+          ? 'bg-matcha text-white'
+          : type === 'error'
+          ? 'bg-vermilion text-white'
+          : 'bg-indigoDeep text-white';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+      toast.textContent = message;
+      els.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      els.confirmModalTitle.textContent = title;
+      els.confirmModalMessage.textContent = message;
+      state.pendingConfirmAction = onConfirm;
+      els.confirmModal.classList.remove('hidden');
+      els.confirmModal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      els.confirmModal.classList.add('hidden');
+      els.confirmModal.classList.remove('flex');
+      state.pendingConfirmAction = null;
+    }
+
+    // =========================================================================
+    // 4. Firebase Firestore 실시간 클라우드 동기화 엔진
+    // =========================================================================
+    function updateSyncStatusUI(mode, customText) {
+      state.syncMode = mode;
+      const badge = els.syncStatusBadge;
+      const dot = els.syncStatusDot;
+      const text = els.syncStatusText;
+      const modalBadge = els.fbModalStatusBadge;
+
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer';
+
+      if (mode === 'cloud') {
+        badge.classList.add('bg-matchaSoft', 'text-matcha', 'border-matcha/30');
+        dot.className = 'w-2 h-2 rounded-full bg-matcha';
+        text.textContent = customText || '클라우드 동기화됨';
+        modalBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-matchaSoft text-matcha';
+        modalBadge.textContent = '클라우드 동기화됨';
+      } else if (mode === 'connecting') {
+        badge.classList.add('bg-sky-50', 'text-sky-800', 'border-sky-200');
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
+        text.textContent = customText || '클라우드 연결 중...';
+        modalBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800';
+        modalBadge.textContent = '연결 중...';
+      } else if (mode === 'error') {
+        badge.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+        dot.className = 'w-2 h-2 rounded-full bg-red-500';
+        text.textContent = customText || '연결 오류 (로컬 모드)';
+        modalBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700';
+        modalBadge.textContent = '연결 오류';
+      } else {
+        badge.classList.add('bg-washiSoft', 'text-inkMuted', 'border-lineWarm');
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = customText || '로컬 저장 모드';
+        modalBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-washiSoft text-inkMuted';
+        modalBadge.textContent = '로컬 저장 모드';
+      }
+    }
+
+    async function disconnectFirebase() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      firestoreDb = null;
+      if (firebaseApp) {
+        try {
+          await deleteApp(firebaseApp);
+        } catch (_) {}
+        firebaseApp = null;
+      }
+      state.activeFirebaseConfig = null;
+      updateSyncStatusUI('local');
+    }
+
+    async function connectFirebase(config) {
+      if (!isValidFirebaseConfig(config)) {
+        await disconnectFirebase();
+        state.words = loadLocalWords();
+        renderVocabGrid();
+        return false;
+      }
+
+      updateSyncStatusUI('connecting');
+
+      try {
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        // 기존 앱 정리
+        for (const existingApp of getApps()) {
+          await deleteApp(existingApp);
+        }
+
+        firebaseApp = initializeApp(config, 'kotobae-cloud-app');
+        firestoreDb = getFirestore(firebaseApp);
+        state.activeFirebaseConfig = config;
+
+        const colRef = collection(firestoreDb, FIRESTORE_COLLECTION);
+        let initialSeedAttempted = false;
+
+        // 실시간 양방향 동기화 구독
+        unsubscribeSnapshot = onSnapshot(
+          colRef,
+          async (snapshot) => {
+            // 최초 연결 시 클라우드 DB가 비어 있으면 초기 단어 10개를 자동 업로드
+            if (snapshot.empty && !initialSeedAttempted) {
+              initialSeedAttempted = true;
+              try {
+                const batch = writeBatch(firestoreDb);
+                INITIAL_WORDS.forEach((wordItem) => {
+                  const docRef = doc(firestoreDb, FIRESTORE_COLLECTION, wordItem.id);
+                  batch.set(docRef, wordItem);
+                });
+                await batch.commit();
+                showToast('클라우드 DB에 초기 추천 단어 10개를 업로드했습니다.', 'success');
+              } catch (seedErr) {
+                console.error('초기 단어 업로드 실패:', seedErr);
+                updateSyncStatusUI('error', '권한 오류 (로컬 모드)');
+                showToast('Firestore 쓰기 권한을 확인해 주세요 (테스트 모드/규칙).', 'error');
+              }
+              return;
+            }
+
+            const cloudWords = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              cloudWords.push({
+                ...data,
+                id: docSnap.id,
+                createdAt: typeof data.createdAt === 'number' ? data.createdAt : 0,
+              });
+            });
+
+            // 최신 추가된 단어가 맨 위에 오도록 JS 메모리에서 정렬
+            cloudWords.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            state.words = cloudWords;
+            saveLocalWords(cloudWords); // 오프라인 백업 캐시
+            updateSyncStatusUI('cloud');
+            renderVocabGrid();
+          },
+          (error) => {
+            console.error('Firestore onSnapshot 오류:', error);
+            updateSyncStatusUI('error', '동기화 오류 (로컬 모드)');
+            showToast(`클라우드 동기화 오류: ${error.message || '권한 또는 설정을 확인하세요.'}`, 'error');
+            state.words = loadLocalWords();
+            renderVocabGrid();
           }
-          setSyncStatus(true, "Firebase 실시간 동기화");
-        }, (err) => {
-          console.error("Firebase 오류:", err);
-          setSyncStatus(false, "Firebase 연결 실패 (로컬 모드)");
+        );
+
+        return true;
+      } catch (err) {
+        console.error('Firebase 초기화 실패:', err);
+        updateSyncStatusUI('error');
+        showToast(`Firebase 연결 실패: ${err.message}`, 'error');
+        state.words = loadLocalWords();
+        renderVocabGrid();
+        return false;
+      }
+    }
+
+    // 데이터 CRUD 추상화 (클라우드 연결 시 Firestore, 미연결 시 LocalStorage)
+    async function addWordsToStore(newWords) {
+      if (firestoreDb && state.syncMode === 'cloud') {
+        const batch = writeBatch(firestoreDb);
+        newWords.forEach((item) => {
+          const docRef = doc(firestoreDb, FIRESTORE_COLLECTION, item.id);
+          batch.set(docRef, item);
         });
-      } catch (e) {
-        console.error(e);
-        setSyncStatus(false, "로컬 저장 모드");
+        await batch.commit();
+      } else {
+        state.words = [...newWords, ...state.words];
+        saveLocalWords(state.words);
+        renderVocabGrid();
       }
     }
 
-    function setSyncStatus(connected, text) {
-      $("syncStatusDot").className = `inline-block w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
-      $("syncStatusText").textContent = text;
-    }
+    async function toggleWordMemorizedInStore(wordId) {
+      const target = state.words.find((w) => w.id === wordId);
+      if (!target) return;
+      const nextVal = !target.memorized;
 
-    function saveWords(syncCloud = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-      if (syncCloud && dbRef) {
-        dbRef.set(words).catch((e) => console.error("DB 저장 실패:", e));
+      if (firestoreDb && state.syncMode === 'cloud') {
+        try {
+          const docRef = doc(firestoreDb, FIRESTORE_COLLECTION, wordId);
+          await updateDoc(docRef, { memorized: nextVal });
+          showToast(
+            nextVal ? `'${target.word}' 암기 완료로 동기화했습니다.` : `'${target.word}' 암기 표시를 해제했습니다.`,
+            nextVal ? 'success' : 'info'
+          );
+        } catch (err) {
+          showToast(`동기화 저장 실패: ${err.message}`, 'error');
+        }
+      } else {
+        target.memorized = nextVal;
+        saveLocalWords(state.words);
+        renderVocabGrid();
+        showToast(
+          nextVal ? `'${target.word}' 암기 완료로 표시했습니다.` : `'${target.word}' 암기 표시를 해제했습니다.`,
+          nextVal ? 'success' : 'info'
+        );
       }
     }
 
-    function getApiKey() {
-      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    async function deleteWordInStore(wordId) {
+      const target = state.words.find((w) => w.id === wordId);
+      if (!target) return;
+
+      if (firestoreDb && state.syncMode === 'cloud') {
+        try {
+          await deleteDoc(doc(firestoreDb, FIRESTORE_COLLECTION, wordId));
+          showToast(`'${target.word}' 단어를 클라우드에서 삭제했습니다.`, 'info');
+        } catch (err) {
+          showToast(`삭제 실패: ${err.message}`, 'error');
+        }
+      } else {
+        state.words = state.words.filter((w) => w.id !== wordId);
+        saveLocalWords(state.words);
+        renderVocabGrid();
+        showToast(`'${target.word}' 단어를 삭제했습니다.`, 'info');
+      }
     }
 
-    function updateApiKeyIndicator() {
-      const hasKey = getApiKey().length > 10;
-      $("apiKeyDot").className = `w-2 h-2 rounded-full ${hasKey ? "bg-emerald-400" : "bg-rose-500"}`;
+    async function resetWordsInStore() {
+      if (firestoreDb && state.syncMode === 'cloud') {
+        try {
+          const colRef = collection(firestoreDb, FIRESTORE_COLLECTION);
+          const snap = await getDocs(colRef);
+          const batch = writeBatch(firestoreDb);
+          snap.forEach((docSnap) => {
+            batch.delete(docSnap.ref);
+          });
+          INITIAL_WORDS.forEach((item) => {
+            batch.set(doc(firestoreDb, FIRESTORE_COLLECTION, item.id), item);
+          });
+          await batch.commit();
+          showToast('클라우드 단어장을 초기 기본 단어 10개로 복원했습니다.', 'info');
+        } catch (err) {
+          showToast(`초기화 실패: ${err.message}`, 'error');
+        }
+      } else {
+        state.words = JSON.parse(JSON.stringify(INITIAL_WORDS));
+        saveLocalWords(state.words);
+        renderVocabGrid();
+        showToast('초기 기본 단어 10개로 복원되었습니다.', 'info');
+      }
     }
 
+    // =========================================================================
+    // 5. Gemini API 연동 (gemini-2.5-flash + 지수 백오프 + JSON 스키마)
+    // =========================================================================
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const response = await fetch(url, options);
+        if (response.ok) return response;
+
+        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          delay *= 2;
+          continue;
+        }
+
+        let errorDetail = `HTTP ${response.status}`;
+        try {
+          const errJson = await response.json();
+          if (errJson?.error?.message) errorDetail = errJson.error.message;
+        } catch (_) {}
+        throw new Error(errorDetail);
+      }
+    }
+
+    async function generateWordsWithGemini({ mode, level, topic, customWords }) {
+      const apiKey = state.geminiApiKey;
+      if (!apiKey) {
+        throw new Error('Gemini API 키가 설정되지 않았습니다. 우측 상단 [설정]에서 API 키를 먼저 등록해 주세요.');
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const existingWordList = state.words.map((w) => w.word).join(', ');
+
+      const systemInstructionText = `당신은 한국어 사용자를 위한 최고의 일본어 어원 교육 전문가이자 미니멀 SVG 일러스트레이터입니다.
+각 일본어 단어를 한국인이 직관적으로 오래 기억할 수 있도록 다음 규칙을 엄격히 지켜 JSON 배열로 응답하세요:
+1. 모든 설명(한국어 뜻, 예문 해석, 어원 제목, 어원 스토리)은 자연스럽고 이해하기 쉬운 한국어로 작성합니다.
+2. originTitle은 어원의 핵심 이미지를 1줄(25자 이내)로 요약합니다.
+3. originText는 한자의 성립 유래(상형/회의/형성 등)나 일본어 고유어 어원을 스토리텔링 형식으로 2~3문장으로 흥미롭게 설명합니다.
+4. svg 필드는 반드시 viewBox="0 0 220 140"을 가진 깔끔하고 완전한 인라인 <svg>...</svg> 코드로 작성하세요.
+   - 배경 사각형(<rect width="220" height="140" rx="12" fill="#FBF8F1"/>) 위에 도형(circle, rect, path, line, polygon, ellipse)과 짧은 텍스트를 조합하여 단어의 기원을 직관적인 그림으로 표현하세요.
+   - 따뜻한 와시 팔레트(#1F2A44 남색, #C84B31 주홍, #4A7C59 말차그린, #8C5A3C 나무갈색, #E9B84A 황금, #F4A261 오렌지)를 사용하세요.
+   - 외부 이미지나 script, 복잡한 filter는 절대 넣지 마세요.
+5. level은 반드시 "N5", "N4", "N3", "N2", "N1" 중 하나로 표기하세요.`;
+
+      let userPrompt = '';
+      if (mode === 'auto') {
+        const levelDesc = level === '혼합' ? 'JLPT N5~N1 중 학습 가치가 높은 다양한 레벨' : `JLPT ${level} 수준`;
+        userPrompt = `주제: "${topic}" / 난이도: ${levelDesc}.
+위 조건에 맞는 일본어 단어 정확히 10개를 생성해 주세요.
+어원이 흥미롭고 간단한 그림으로 표현하기 좋은 단어를 우선적으로 골라 주세요.
+이미 단어장에 있는 다음 단어들은 절대 중복 생성하지 마세요: [${existingWordList}]`;
+      } else {
+        userPrompt = `사용자가 입력한 다음 단어 목록(${customWords.length}개)에 대해 각각 일본어 학습 카드 데이터를 생성해 주세요.
+입력 목록: ${customWords.map((w, i) => `${i + 1}. ${w}`).join(', ')}
+- 입력이 한국어인 경우 가장 대표적이고 자연스러운 일본어 단어(한자+가나)로 변환하여 작성하세요.
+- 입력이 일본어인 경우 해당 단어를 그대로 사용하세요.
+- 반드시 입력된 단어 개수(${customWords.length}개)만큼 JSON 배열을 반환하세요.`;
+      }
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: systemInstructionText }],
+        },
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: userPrompt }],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                word: { type: 'STRING', description: '일본어 단어 (한자/가나 표기)' },
+                reading: { type: 'STRING', description: '히라가나 후리가나 읽기' },
+                meaning: { type: 'STRING', description: '한국어 뜻' },
+                level: { type: 'STRING', description: 'JLPT 레벨 (N5, N4, N3, N2, N1 중 하나)' },
+                category: { type: 'STRING', description: '카테고리 (예: 일상, 여행, 음식, 감정, 자연, 비즈니스 등)' },
+                exampleJp: { type: 'STRING', description: '실생활 일본어 예문 1개' },
+                exampleReading: { type: 'STRING', description: '예문의 히라가나 읽기 (띄어쓰기 포함)' },
+                exampleKo: { type: 'STRING', description: '예문의 자연스러운 한국어 해석' },
+                originTitle: { type: 'STRING', description: '어원의 핵심을 요약한 짧은 제목' },
+                originText: { type: 'STRING', description: '단어가 만들어진 기원/어원 스토리텔링 설명 (2~3문장)' },
+                svg: { type: 'STRING', description: 'viewBox="0 0 220 140" 형식의 단어 기원 일러스트 SVG 코드' },
+              },
+              required: [
+                'word',
+                'reading',
+                'meaning',
+                'level',
+                'category',
+                'exampleJp',
+                'exampleReading',
+                'exampleKo',
+                'originTitle',
+                'originText',
+                'svg',
+              ],
+            },
+          },
+        },
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error('AI 응답에서 단어 데이터를 찾을 수 없습니다.');
+      }
+
+      const parsed = JSON.parse(rawText);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error('생성된 단어 목록이 비어 있습니다.');
+      }
+
+      const validLevels = ['N5', 'N4', 'N3', 'N2', 'N1'];
+      const now = Date.now();
+
+      return parsed.map((item, idx) => {
+        const normalizedLevel = validLevels.includes(String(item.level || '').toUpperCase())
+          ? String(item.level).toUpperCase()
+          : 'N4';
+
+        return {
+          id: `gen-${now}-${idx}`,
+          createdAt: now + (parsed.length - idx),
+          word: String(item.word || '').trim() || '単語',
+          reading: String(item.reading || '').trim(),
+          meaning: String(item.meaning || '').trim(),
+          level: normalizedLevel,
+          category: String(item.category || (mode === 'auto' ? topic : '직접입력')).trim(),
+          exampleJp: String(item.exampleJp || '').trim(),
+          exampleReading: String(item.exampleReading || '').trim(),
+          exampleKo: String(item.exampleKo || '').trim(),
+          originTitle: String(item.originTitle || '단어의 기원').trim(),
+          originText: String(item.originText || '').trim(),
+          svg: sanitizeSvg(item.svg, item.word, item.originTitle),
+          memorized: false,
+        };
+      });
+    }
+
+    // =========================================================================
+    // 6. UI 렌더링
+    // =========================================================================
     function getFilteredWords() {
-      return words.filter((w) => {
-        if (currentFilter === "unlearned" && w.status !== "unlearned") return false;
-        if (currentFilter === "confused" && w.status !== "confused") return false;
-        if (currentFilter === "memorized" && w.status !== "memorized") return false;
-        if (searchQuery) {
-          const q = searchQuery.toLowerCase();
-          const match = (w.word || "").toLowerCase().includes(q) ||
-                        (w.reading || "").toLowerCase().includes(q) ||
-                        (w.meaning || "").toLowerCase().includes(q);
-          if (!match) return false;
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.words.filter((item) => {
+        if (state.levelFilter !== 'ALL' && item.level !== state.levelFilter) return false;
+        if (state.unmemorizedOnly && item.memorized) return false;
+        if (q) {
+          const target = [
+            item.word,
+            item.reading,
+            item.meaning,
+            item.category,
+            item.originTitle,
+            item.originText,
+            item.exampleJp,
+            item.exampleKo,
+          ]
+            .join(' ')
+            .toLowerCase();
+          return target.includes(q);
         }
         return true;
       });
     }
 
-    function renderAll() {
-      renderProgress();
-      renderSidebarList();
-      renderMainCard();
+    function getLevelBadgeClass(level) {
+      switch (level) {
+        case 'N5': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        case 'N4': return 'bg-sky-50 text-sky-800 border-sky-200';
+        case 'N3': return 'bg-amber-50 text-amber-800 border-amber-200';
+        case 'N2': return 'bg-orange-50 text-orange-800 border-orange-200';
+        case 'N1': return 'bg-rose-50 text-rose-800 border-rose-200';
+        default: return 'bg-washiSoft text-indigoDeep border-lineWarm';
+      }
     }
 
-    function renderProgress() {
-      const total = words.length;
-      const done = words.filter((w) => w.status === "memorized").length;
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      $("progressText").textContent = `${done} / ${total} 암기 완료 (${pct}%)`;
-      $("progressBar").style.width = `${pct}%`;
+    function updateProgressUI() {
+      const total = state.words.length;
+      const memorized = state.words.filter((w) => w.memorized).length;
+      const percent = total > 0 ? Math.round((memorized / total) * 100) : 0;
+
+      els.totalCountText.textContent = total;
+      els.memorizedCountText.textContent = memorized;
+      els.progressPercentText.textContent = `${percent}%`;
+      els.progressBarFill.style.width = `${percent}%`;
+
+      if (state.hideReading || state.hideMeaning) {
+        els.maskHintText.classList.remove('hidden');
+      } else {
+        els.maskHintText.classList.add('hidden');
+      }
     }
 
-    function renderSidebarList() {
-      const list = getFilteredWords();
-      const container = $("wordListContainer");
-      container.innerHTML = "";
+    function renderVocabGrid() {
+      updateProgressUI();
+      const filtered = getFilteredWords();
 
-      if (list.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">조건에 맞는 단어가 없습니다.</div>`;
+      if (filtered.length === 0) {
+        els.vocabGrid.innerHTML = '';
+        els.emptyState.classList.remove('hidden');
         return;
       }
 
-      list.forEach((item) => {
-        const realIdx = words.findIndex((w) => w.id === item.id);
-        const isActive = realIdx === currentIndex;
-        let badge = `<span class="w-2 h-2 rounded-full bg-slate-600"></span>`;
-        if (item.status === "memorized") badge = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`;
-        else if (item.status === "confused") badge = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>`;
+      els.emptyState.classList.add('hidden');
 
-        const btn = document.createElement("button");
-        btn.className = `w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
-          isActive
-            ? "bg-indigo-600/20 border-indigo-500/50 text-white"
-            : "bg-slate-900/50 border-transparent hover:bg-slate-800/80 text-slate-300"
-        }`;
-        btn.innerHTML = `
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="jp-font font-bold text-sm truncate">${escapeHtml(item.word)}</span>
-              <span class="jp-font text-[11px] text-slate-400 truncate">${showFurigana ? escapeHtml(item.reading) : ""}</span>
-            </div>
-            <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(item.meaning)}</p>
-          </div>
-          ${badge}
-        `;
-        btn.onclick = () => {
-          currentIndex = realIdx;
-          testRevealed = false;
-          renderAll();
-          closeMobileSidebar();
-        };
-        container.appendChild(btn);
-      });
+      const readingMaskClass = state.hideReading ? 'masked-content' : '';
+      const meaningMaskClass = state.hideMeaning ? 'masked-content' : '';
+
+      els.vocabGrid.innerHTML = filtered
+        .map((item) => {
+          const safeSvg = sanitizeSvg(item.svg, item.word, item.originTitle);
+          const cardBorder = item.memorized
+            ? 'border-matcha/50 ring-1 ring-matcha/20 bg-[#FCFDFB]'
+            : 'border-lineWarm bg-washiCard';
+
+          return `
+            <article
+              data-id="${escapeHtml(item.id)}"
+              class="group rounded-2xl border ${cardBorder} shadow-washi hover:shadow-washiHover transition-all duration-200 flex flex-col overflow-hidden"
+            >
+              <!-- 카드 상단: 배지 + 암기 체크 + 삭제 -->
+              <div class="px-5 pt-4 pb-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getLevelBadgeClass(item.level)}">${escapeHtml(item.level)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-washiSoft text-inkMuted border border-lineWarm/70">${escapeHtml(item.category || '일상')}</span>
+                </div>
+
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    data-action="toggle-memorized"
+                    data-id="${escapeHtml(item.id)}"
+                    title="${item.memorized ? '암기 완료 취소' : '암기 완료 표시'}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      item.memorized
+                        ? 'bg-matcha text-white border-matcha'
+                        : 'bg-washi text-inkMuted border-lineWarm hover:border-matcha hover:text-matcha'
+                    }"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                    <span>${item.memorized ? '암기완료' : '암기체크'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-id="${escapeHtml(item.id)}"
+                    title="단어 삭제"
+                    class="p-1.5 rounded-lg text-inkMuted/70 hover:text-vermilion hover:bg-vermilionSoft transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 단어 헤더: 일본어 + 후리가나 + 발음 듣기 + 뜻 -->
+              <div class="px-5 pb-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-jp text-vermilion font-medium tracking-wide min-h-[1rem] ${readingMaskClass}" data-mask-toggle="true">
+                      ${escapeHtml(item.reading)}
+                    </p>
+                    <h3 class="font-serifJp text-2xl sm:text-[26px] font-bold text-indigoDeep leading-tight mt-0.5">
+                      ${escapeHtml(item.word)}
+                    </h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-action="speak-word"
+                    data-text="${escapeHtml(item.word)}"
+                    title="단어 발음 듣기"
+                    class="shrink-0 w-10 h-10 rounded-full bg-washi hover:bg-indigoDeep hover:text-white text-indigoDeep border border-lineWarm flex items-center justify-center transition-all cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <p class="mt-2 text-base font-bold text-ink ${meaningMaskClass}" data-mask-toggle="true">
+                  ${escapeHtml(item.meaning)}
+                </p>
+              </div>
+
+              <!-- 어원 일러스트 SVG 영역 -->
+              <div class="px-5">
+                <div
+                  data-action="open-detail"
+                  data-id="${escapeHtml(item.id)}"
+                  class="svg-stage w-full aspect-[220/140] rounded-xl border border-lineWarm/90 bg-[#FBF8F1] overflow-hidden cursor-pointer relative group/svg"
+                  title="클릭하여 크게 보기"
+                >
+                  ${safeSvg}
+                  <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-indigoDeep/75 text-white text-[10px] font-medium opacity-0 group-hover/svg:opacity-100 transition-opacity">
+                    크게 보기
+                  </span>
+                </div>
+              </div>
+
+              <!-- 어원 스토리 설명 -->
+              <div class="px-5 pt-3.5 pb-3 space-y-1.5 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-vermilionSoft text-vermilion">기원</span>
+                  <h4 class="text-xs font-bold text-indigoDeep line-clamp-1">${escapeHtml(item.originTitle)}</h4>
+                </div>
+                <p class="text-xs text-inkMuted leading-relaxed">
+                  ${escapeHtml(item.originText)}
+                </p>
+              </div>
+
+              <!-- 실생활 예문 박스 -->
+              <div class="mx-5 mb-5 mt-1 p-3.5 rounded-xl bg-washi border border-lineWarm/80 space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="space-y-0.5 flex-1">
+                    <span class="text-[10px] font-bold text-indigoSoft uppercase tracking-wider">예문</span>
+                    <p class="text-sm font-jp font-medium text-indigoDeep leading-snug">${escapeHtml(item.exampleJp)}</p>
+                    <p class="text-[11px] font-jp text-inkMuted ${readingMaskClass}" data-mask-toggle="true">${escapeHtml(item.exampleReading)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    data-action="speak-example"
+                    data-text="${escapeHtml(item.exampleJp)}"
+                    title="예문 발음 듣기"
+                    class="shrink-0 w-8 h-8 rounded-full bg-washiCard hover:bg-indigoDeep hover:text-white text-indigoDeep border border-lineWarm flex items-center justify-center transition-all cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="text-xs text-ink pt-1 border-t border-lineWarm/60 ${meaningMaskClass}" data-mask-toggle="true">
+                  ${escapeHtml(item.exampleKo)}
+                </p>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
     }
 
-    function renderMainCard() {
-      if (words.length === 0) return;
-      if (currentIndex < 0) currentIndex = 0;
-      if (currentIndex >= words.length) currentIndex = words.length - 1;
+    function openDetailModal(wordId) {
+      const item = state.words.find((w) => w.id === wordId);
+      if (!item) return;
 
-      const w = words[currentIndex];
-      $("cardIndexBadge").textContent = `${currentIndex + 1} / ${words.length}`;
-      $("cardTagBadge").textContent = w.pos || "단어";
-      $("cardWord").textContent = w.word;
-      $("cardReading").textContent = showFurigana ? w.reading : "••••";
-      $("cardMeaning").textContent = w.meaning;
-      $("cardEtymology").textContent = w.etymology;
-      $("cardVisualCaption").textContent = w.visualCaption || "";
-      $("cardSvgStage").innerHTML = sanitizeSvg(w.svg);
+      els.detailBadges.innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${getLevelBadgeClass(item.level)}">${escapeHtml(item.level)}</span>
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-washiSoft text-inkMuted border border-lineWarm">${escapeHtml(item.category || '일상')}</span>
+        ${item.memorized ? '<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-matchaSoft text-matcha border border-matcha/30">암기완료</span>' : ''}
+      `;
 
-      const shouldHide = testMode && !testRevealed;
-      $("secretSection").className = shouldHide ? "mt-4 blur-secret cursor-pointer" : "mt-4 blur-secret revealed";
-      $("detailSecretSection").className = `grid grid-cols-1 md:grid-cols-2 border-b border-slate-800/80 ${shouldHide ? "blur-secret cursor-pointer" : "blur-secret revealed"}`;
-      $("testHintText").className = shouldHide ? "text-xs text-indigo-300 mt-2 font-semibold" : "hidden";
-
-      const exContainer = $("cardExamples");
-      exContainer.innerHTML = "";
-      (w.examples || []).forEach((ex) => {
-        const div = document.createElement("div");
-        div.className = "p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 flex items-start justify-between gap-3";
-        div.innerHTML = `
-          <div class="space-y-1">
-            ${showFurigana && ex.reading ? `<p class="jp-font text-[11px] text-indigo-400">${escapeHtml(ex.reading)}</p>` : ""}
-            <p class="jp-font text-sm sm:text-base font-bold text-slate-100">${escapeHtml(ex.jp)}</p>
-            <p class="text-xs sm:text-sm text-slate-400 ${shouldHide ? "blur-secret" : ""}">${escapeHtml(ex.ko)}</p>
+      els.detailModalBody.innerHTML = `
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-jp text-vermilion font-semibold">${escapeHtml(item.reading)}</p>
+            <h3 class="font-serifJp text-4xl font-bold text-indigoDeep mt-0.5">${escapeHtml(item.word)}</h3>
+            <p class="text-xl font-bold text-ink mt-2">${escapeHtml(item.meaning)}</p>
           </div>
-          <button class="speak-ex-btn shrink-0 p-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition" title="예문 듣기">
-            🔊
+          <button
+            type="button"
+            data-detail-speak="${escapeHtml(item.word)}"
+            class="px-4 py-2.5 rounded-xl bg-indigoDeep hover:bg-indigoSoft text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+            </svg>
+            <span>단어 듣기</span>
           </button>
-        `;
-        div.querySelector(".speak-ex-btn").onclick = (e) => {
-          e.stopPropagation();
-          speakJapanese(ex.jp);
-        };
-        exContainer.appendChild(div);
-      });
+        </div>
 
-      $("markMemorizedBtn").className = w.status === "memorized"
-        ? "px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 transition"
-        : "px-4 py-2 rounded-xl text-sm font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition";
+        <div class="svg-stage w-full aspect-[220/140] rounded-2xl border border-lineWarm bg-[#FBF8F1] overflow-hidden">
+          ${sanitizeSvg(item.svg, item.word, item.originTitle)}
+        </div>
 
-      $("markConfusedBtn").className = w.status === "confused"
-        ? "px-4 py-2 rounded-xl text-sm font-bold bg-amber-600 text-white shadow-lg shadow-amber-600/25 transition"
-        : "px-4 py-2 rounded-xl text-sm font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition";
+        <div class="p-4 rounded-2xl bg-vermilionSoft/60 border border-vermilion/20 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-vermilion text-white text-xs font-bold">단어의 기원</span>
+            <h4 class="text-sm font-bold text-indigoDeep">${escapeHtml(item.originTitle)}</h4>
+          </div>
+          <p class="text-sm text-ink leading-relaxed">${escapeHtml(item.originText)}</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-washi border border-lineWarm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigoSoft uppercase tracking-wider">실생활 예문</span>
+            <button
+              type="button"
+              data-detail-speak="${escapeHtml(item.exampleJp)}"
+              class="px-3 py-1.5 rounded-lg bg-washiCard hover:bg-indigoDeep hover:text-white text-indigoDeep border border-lineWarm text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+              </svg>
+              <span>예문 듣기</span>
+            </button>
+          </div>
+          <p class="text-base font-jp font-semibold text-indigoDeep">${escapeHtml(item.exampleJp)}</p>
+          <p class="text-xs font-jp text-inkMuted">${escapeHtml(item.exampleReading)}</p>
+          <p class="text-sm text-ink pt-1.5 border-t border-lineWarm/80">${escapeHtml(item.exampleKo)}</p>
+        </div>
+      `;
+
+      els.detailModal.classList.remove('hidden');
+      els.detailModal.classList.add('flex');
     }
 
-    function speakJapanese(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "ja-JP";
-      utter.rate = 0.92;
-      window.speechSynthesis.speak(utter);
+    function closeDetailModal() {
+      els.detailModal.classList.add('hidden');
+      els.detailModal.classList.remove('flex');
     }
 
     // =========================================================================
-    // Gemini API 호출 코어 (내 API 키로 사용 가능한 최신 Flash 모델 자동 조회)
+    // 7. 설정 모달 제어
     // =========================================================================
- async function getCandidateModels(apiKey) {
-      if (cachedModelName) return [cachedModelName];
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error?.message || `모델 목록 조회 실패 (HTTP ${res.status})`);
+    function updateGeminiKeyBadge() {
+      if (state.geminiApiKey) {
+        els.geminiKeyStatusBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-matchaSoft text-matcha';
+        els.geminiKeyStatusBadge.textContent = '등록됨';
+      } else {
+        els.geminiKeyStatusBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-washiSoft text-inkMuted';
+        els.geminiKeyStatusBadge.textContent = '미등록';
       }
-      const names = (data.models || [])
-        .filter(m =>
-          Array.isArray(m.supportedGenerationMethods) &&
-          m.supportedGenerationMethods.includes("generateContent")
-        )
-        .map(m => m.name.replace("models/", ""))
-        .filter(n =>
-          n.includes("gemini") &&
-          !n.includes("omni") &&
-          !n.includes("audio") &&
-          !n.includes("tts") &&
-          !n.includes("image") &&
-          !n.includes("robotics")
-        );
-
-      // 정식 flash 모델 최우선 → 그 외 flash → 나머지 순
-      const stableFlash = names.filter(n => n.includes("flash") && !n.includes("preview") && !n.includes("exp")).sort().reverse();
-      const previewFlash = names.filter(n => n.includes("flash") && (n.includes("preview") || n.includes("exp"))).sort().reverse();
-      const others = names.filter(n => !n.includes("flash")).sort().reverse();
-
-      const list = [...stableFlash, ...previewFlash, ...others];
-      if (list.length === 0) throw new Error("사용 가능한 Gemini 모델이 없습니다.");
-      return list;
     }
 
-    async function callGemini(apiKey, promptText, requireJson = false) {
-      const candidates = await getCandidateModels(apiKey);
-      let lastError = "사용 가능한 무료 모델을 찾지 못했습니다.";
+    function populateSettingsModal() {
+      els.settingsErrorBox.classList.add('hidden');
+      els.geminiApiKeyInput.value = state.geminiApiKey;
+      els.geminiApiKeyInput.type = 'password';
+      els.toggleGeminiKeyVisBtn.textContent = '보기';
+      updateGeminiKeyBadge();
 
-      for (const model of candidates) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 20000);
+      const cfg = state.activeFirebaseConfig || loadSavedFirebaseConfig();
+      if (cfg) {
+        els.firebaseJsonTextarea.value = JSON.stringify(cfg, null, 2);
+        els.fbFieldApiKey.value = cfg.apiKey || '';
+        els.fbFieldAuthDomain.value = cfg.authDomain || '';
+        els.fbFieldProjectId.value = cfg.projectId || '';
+        els.fbFieldStorageBucket.value = cfg.storageBucket || '';
+        els.fbFieldSenderId.value = cfg.messagingSenderId || '';
+        els.fbFieldAppId.value = cfg.appId || '';
+      } else {
+        els.firebaseJsonTextarea.value = '';
+        els.fbFieldApiKey.value = '';
+        els.fbFieldAuthDomain.value = '';
+        els.fbFieldProjectId.value = '';
+        els.fbFieldStorageBucket.value = '';
+        els.fbFieldSenderId.value = '';
+        els.fbFieldAppId.value = '';
+      }
+    }
 
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const body = { contents: [{ parts: [{ text: promptText }] }] };
-          if (requireJson) {
-            body.generationConfig = { responseMimeType: "application/json" };
-          }
+    function openSettingsModal() {
+      populateSettingsModal();
+      els.settingsModal.classList.remove('hidden');
+      els.settingsModal.classList.add('flex');
+    }
 
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
+    function closeSettingsModal() {
+      els.settingsModal.classList.add('hidden');
+      els.settingsModal.classList.remove('flex');
+    }
 
-          const data = await res.json();
-          if (!res.ok) {
-            const msg = data?.error?.message || `HTTP ${res.status}`;
-            lastError = `${model}: ${msg}`;
-            if (msg.includes("API key not valid") || res.status === 403) {
-              throw new Error("유효하지 않은 API 키입니다.");
-            }
-            // 무료 한도 0(429)이나 지원 종료(404) 모델은 건너뛰고 다음 모델 시도
-            cachedModelName = null;
-            continue;
-          }
+    function setFbInputTab(tab) {
+      state.fbInputTab = tab;
+      if (tab === 'json') {
+        els.fbTabJsonBtn.classList.add('bg-indigoDeep', 'text-white');
+        els.fbTabJsonBtn.classList.remove('text-inkMuted');
+        els.fbTabFieldsBtn.classList.remove('bg-indigoDeep', 'text-white');
+        els.fbTabFieldsBtn.classList.add('text-inkMuted');
+        els.fbJsonPanel.classList.remove('hidden');
+        els.fbFieldsPanel.classList.add('hidden');
+      } else {
+        els.fbTabFieldsBtn.classList.add('bg-indigoDeep', 'text-white');
+        els.fbTabFieldsBtn.classList.remove('text-inkMuted');
+        els.fbTabJsonBtn.classList.remove('bg-indigoDeep', 'text-white');
+        els.fbTabJsonBtn.classList.add('text-inkMuted');
+        els.fbFieldsPanel.classList.remove('hidden');
+        els.fbJsonPanel.classList.add('hidden');
+      }
+    }
 
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) {
-            lastError = `${model}: 응답이 비어 있습니다.`;
-            continue;
-          }
-          cachedModelName = model;
-          return { text, model };
-        } catch (err) {
-          clearTimeout(timeoutId);
-          if (err.name === "AbortError") {
-            lastError = `${model}: 응답 시간 초과 (20초)`;
-          } else {
-            lastError = err.message;
-            if (err.message.includes("유효하지 않은 API 키")) throw err;
-          }
+    async function handleSaveSettings() {
+      els.settingsErrorBox.classList.add('hidden');
+
+      // 1. Gemini API 키 저장
+      const newGeminiKey = els.geminiApiKeyInput.value.trim();
+      state.geminiApiKey = newGeminiKey;
+      try {
+        if (newGeminiKey) {
+          localStorage.setItem(GEMINI_KEY_STORAGE_KEY, newGeminiKey);
+        } else {
+          localStorage.removeItem(GEMINI_KEY_STORAGE_KEY);
+        }
+      } catch (_) {}
+      updateGeminiKeyBadge();
+
+      // 2. Firebase Config 파싱 및 연결
+      let parsedConfig = null;
+      let hasUserEnteredFirebase = false;
+
+      if (state.fbInputTab === 'json') {
+        const rawJson = els.firebaseJsonTextarea.value.trim();
+        if (rawJson) {
+          hasUserEnteredFirebase = true;
+          parsedConfig = parseFirebaseConfigInput(rawJson);
+        }
+      } else {
+        const fieldsCfg = {
+          apiKey: els.fbFieldApiKey.value.trim(),
+          authDomain: els.fbFieldAuthDomain.value.trim(),
+          projectId: els.fbFieldProjectId.value.trim(),
+          storageBucket: els.fbFieldStorageBucket.value.trim(),
+          messagingSenderId: els.fbFieldSenderId.value.trim(),
+          appId: els.fbFieldAppId.value.trim(),
+        };
+        if (fieldsCfg.apiKey || fieldsCfg.projectId || fieldsCfg.appId) {
+          hasUserEnteredFirebase = true;
+          parsedConfig = isValidFirebaseConfig(fieldsCfg) ? fieldsCfg : null;
         }
       }
-      throw new Error(lastError);
-    } {
-      const model = await findAvailableFlashModel(apiKey);
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+      if (hasUserEnteredFirebase && !parsedConfig) {
+        els.settingsErrorBox.textContent = 'Firebase 설정 형식이 올바르지 않습니다. apiKey, projectId, appId가 모두 포함되어 있는지 확인해 주세요.';
+        els.settingsErrorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (parsedConfig) {
+        try {
+          localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsedConfig));
+        } catch (_) {}
+        closeSettingsModal();
+        showToast('설정을 저장하고 클라우드 동기화를 시작합니다...', 'info');
+        await connectFirebase(parsedConfig);
+      } else {
+        // Firebase 입력이 비어있으면 API 키만 저장 완료
+        closeSettingsModal();
+        showToast('설정이 저장되었습니다.', 'success');
+      }
+    }
+
+    // =========================================================================
+    // 8. 단어 추가 모달 제어
+    // =========================================================================
+    function openAddModal() {
+      hideApiError();
+      if (!state.geminiApiKey) {
+        els.missingApiKeyBanner.classList.remove('hidden');
+      } else {
+        els.missingApiKeyBanner.classList.add('hidden');
+      }
+      els.addModal.classList.remove('hidden');
+      els.addModal.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      if (state.isGenerating) return;
+      els.addModal.classList.add('hidden');
+      els.addModal.classList.remove('flex');
+    }
+
+    function setModalTab(tab) {
+      state.modalTab = tab;
+      hideApiError();
+      if (tab === 'auto') {
+        els.tabAutoBtn.classList.add('bg-indigoDeep', 'text-white', 'shadow-sm');
+        els.tabAutoBtn.classList.remove('text-inkMuted');
+        els.tabCustomBtn.classList.remove('bg-indigoDeep', 'text-white', 'shadow-sm');
+        els.tabCustomBtn.classList.add('text-inkMuted');
+        els.autoModePanel.classList.remove('hidden');
+        els.customModePanel.classList.add('hidden');
+      } else {
+        els.tabCustomBtn.classList.add('bg-indigoDeep', 'text-white', 'shadow-sm');
+        els.tabCustomBtn.classList.remove('text-inkMuted');
+        els.tabAutoBtn.classList.remove('bg-indigoDeep', 'text-white', 'shadow-sm');
+        els.tabAutoBtn.classList.add('text-inkMuted');
+        els.customModePanel.classList.remove('hidden');
+        els.autoModePanel.classList.add('hidden');
+      }
+    }
+
+    function parseCustomWordsInput(raw) {
+      return raw
+        .split(/[\n,、]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function showApiError(msg) {
+      els.apiErrorMessage.textContent = msg;
+      els.apiErrorBox.classList.remove('hidden');
+    }
+
+    function hideApiError() {
+      els.apiErrorBox.classList.add('hidden');
+    }
+
+    function setGeneratingUI(isLoading) {
+      state.isGenerating = isLoading;
+      els.submitGenerateBtn.disabled = isLoading;
+      els.cancelAddModalBtn.disabled = isLoading;
+      els.closeAddModalBtn.disabled = isLoading;
+      if (isLoading) {
+        els.apiLoadingBox.classList.remove('hidden');
+      } else {
+        els.apiLoadingBox.classList.add('hidden');
+      }
+    }
+
+    async function handleGenerateSubmit() {
+      if (state.isGenerating) return;
+      hideApiError();
+
+      if (!state.geminiApiKey) {
+        showApiError('Gemini API 키가 등록되어 있지 않습니다. 우측 상단 [설정]에서 API 키를 입력해 주세요.');
+        els.missingApiKeyBanner.classList.remove('hidden');
+        return;
+      }
+
+      let params;
+      if (state.modalTab === 'auto') {
+        const customTopic = els.customTopicInput.value.trim();
+        const finalTopic = customTopic || state.genTopic;
+        params = {
+          mode: 'auto',
+          level: state.genLevel,
+          topic: finalTopic,
+          customWords: [],
+        };
+        els.loadingSubText.textContent = `[${state.genLevel} · ${finalTopic}] 주제로 새 단어 10개와 어원 일러스트를 생성 중입니다...`;
+      } else {
+        const words = parseCustomWordsInput(els.customWordsTextarea.value);
+        if (words.length === 0) {
+          showApiError('최소 1개 이상의 단어를 입력해 주세요.');
+          return;
+        }
+        if (words.length > 10) {
+          showApiError(`현재 ${words.length}개가 입력되었습니다. 한 번에 최대 10개까지만 입력할 수 있습니다.`);
+          return;
+        }
+        params = {
+          mode: 'custom',
+          level: '혼합',
+          topic: '직접입력',
+          customWords: words,
+        };
+        els.loadingSubText.textContent = `입력하신 ${words.length}개 단어의 어원 설명, 예문, 일러스트를 생성 중입니다...`;
+      }
+
+      setGeneratingUI(true);
 
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const body = { contents: [{ parts: [{ text: promptText }] }] };
-        if (requireJson) {
-          body.generationConfig = { responseMimeType: "application/json" };
+        const newWords = await generateWordsWithGemini(params);
+        await addWordsToStore(newWords);
+
+        // 새 단어가 바로 보이도록 필터 초기화
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        state.levelFilter = 'ALL';
+        updateLevelFilterButtons();
+        state.unmemorizedOnly = false;
+        els.unmemorizedOnlyCheckbox.checked = false;
+
+        if (state.syncMode !== 'cloud') {
+          renderVocabGrid();
         }
 
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
+        setGeneratingUI(false);
+        closeAddModal();
+        els.customWordsTextarea.value = '';
+        els.customTopicInput.value = '';
+        els.customWordCountBadge.textContent = '0 / 10개';
 
-        const data = await res.json();
-        if (!res.ok) {
-          cachedModelName = null;
-          throw new Error(`${model}: ${data?.error?.message || "HTTP " + res.status}`);
-        }
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error(`${model}: 응답이 비어 있습니다.`);
-        return { text, model };
+        const syncMsg = state.syncMode === 'cloud' ? ' (클라우드 동기화 완료)' : '';
+        showToast(`새 단어 ${newWords.length}개가 추가되었습니다!${syncMsg}`, 'success');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
-        clearTimeout(timeoutId);
-        if (err.name === "AbortError") throw new Error(`${model}: 응답 시간 초과 (20초)`);
-        throw err;
+        setGeneratingUI(false);
+        showApiError(`단어 생성 실패: ${err.message || 'API 키 또는 네트워크 상태를 확인해 주세요.'}`);
       }
     }
 
-    // 단어 카드 1개 생성 (한글 발음/한국어 뜻 입력도 자동 변환)
-    async function generateSingleWordCard(rawInput, apiKey) {
-      const prompt = `당신은 한국인을 위한 일본어 어원·일러스트 단어장 생성기입니다.
-사용자가 입력한 항목: "${rawInput}"
-
-규칙:
-1. 입력값이 일본어 한자/히라가나/가타카나일 수도 있고, "홍차"(紅茶), "반고항"(晩ご飯), "이케"(池), "키라이"(嫌い)처럼 **한글 발음 표기**이거나 한국어 뜻일 수도 있습니다.
-2. 어떤 형태로 입력되든 가장 자연스러운 표준 일본어 표기(한자+히라가나)로 변환하여 카드를 만드세요.
-3. 반드시 아래 JSON 스키마만 출력하세요. 마크다운 코드블록(\`\`\`) 없이 순수 JSON 객체만 반환하세요.
-
-{
-  "word": "표준 일본어 표기 (예: 紅茶)",
-  "reading": "히라가나 읽기 (예: こうちゃ)",
-  "meaning": "한국어 핵심 뜻 (예: 홍차)",
-  "pos": "품사 (명사, 동사, い형용사, な형용사, 부사 중 하나)",
-  "etymology": "한자 구성 원리나 어원 유래, 그리고 머릿속에 쏙 들어오는 기억법을 한국어로 2~3문장 친절하게 설명",
-  "visualCaption": "아래 SVG 그림이 나타내는 장면 한 줄 요약",
-  "svg": "<svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg'>어두운 배경(#0f172a) 위에 단어의 어원과 뜻을 직관적으로 보여주는 깔끔하고 미니멀한 컬러 벡터 일러스트 (도형 4~8개 조합)</svg>",
-  "examples": [
-    { "jp": "일본어 예문 1", "reading": "예문 1 전체 히라가나", "ko": "한국어 해석 1" },
-    { "jp": "일본어 예문 2", "reading": "예문 2 전체 히라가나", "ko": "한국어 해석 2" }
-  ]
-}`;
-
-      const { text } = await callGemini(apiKey, prompt, true);
-      const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
-      const parsed = JSON.parse(cleaned);
-
-      if (!parsed.word || !parsed.meaning) {
-        throw new Error("AI 응답 형식 오류");
-      }
-
-      return {
-        id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        word: parsed.word,
-        reading: parsed.reading || "",
-        meaning: parsed.meaning,
-        pos: parsed.pos || "단어",
-        etymology: parsed.etymology || "",
-        visualCaption: parsed.visualCaption || "",
-        svg: parsed.svg || `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><circle cx="120" cy="80" r="30" fill="#6366f1"/></svg>`,
-        examples: Array.isArray(parsed.examples) ? parsed.examples : [],
-        status: "unlearned",
-        createdAt: Date.now()
-      };
-    }
-
-    // 테마별 10개 단어 목록 추천
-    async function fetchThemeWords(theme, apiKey) {
-      const existing = words.map((w) => w.word).join(", ");
-      const prompt = `주제 "${theme}"에 맞는 유용한 일본어 단어 10개를 추천해 주세요.
-이미 단어장에 있는 다음 단어들은 제외하세요: [${existing}]
-반드시 JSON 문자열 배열 형태로만 출력하세요. 예: ["言葉1", "言葉2", ...]`;
-
-      const { text } = await callGemini(apiKey, prompt, true);
-      const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
-      const arr = JSON.parse(cleaned);
-      if (!Array.isArray(arr) || arr.length === 0) throw new Error("추천 목록을 가져오지 못했습니다.");
-      return arr.slice(0, 10);
-    }
-
-    // =========================================================================
-    // 배치 큐 실행 로직
-    // =========================================================================
-    async function startBatchQueue(rawList) {
-      const apiKey = getApiKey();
-      if (!apiKey) {
-        alert("먼저 우측 상단 [⚙️ API 키] 버튼에서 Gemini API 키를 입력해 주세요!");
-        openApiModal();
-        return;
-      }
-
-      const cleanedList = rawList
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0)
-        .filter((s) => !words.some((w) => w.word === s || w.reading === s))
-        .slice(0, 15);
-
-      if (cleanedList.length === 0) {
-        alert("추가할 새 단어가 없거나 이미 모두 단어장에 등록되어 있습니다.");
-        return;
-      }
-
-      queueItems = cleanedList.map((term, idx) => ({
-        index: idx + 1,
-        term,
-        status: "pending",
-        errorMsg: ""
-      }));
-
-      $("addInputPhase").classList.add("hidden");
-      $("addQueuePhase").classList.remove("hidden");
-      $("retryFailedBtn").classList.add("hidden");
-      $("resetQueueBtn").classList.add("hidden");
-      $("stopQueueBtn").classList.remove("hidden");
-
-      await runQueueProcess();
-    }
-
-    async function runQueueProcess() {
-      const apiKey = getApiKey();
-      isQueueRunning = true;
-      queueAbortFlag = false;
-      queueStartTime = Date.now();
-
-      clearInterval(queueTimerInterval);
-      queueTimerInterval = setInterval(updateQueueHeader, 1000);
-      updateQueueHeader();
-      renderQueueItems();
-
-      for (let i = 0; i < queueItems.length; i++) {
-        if (queueAbortFlag) break;
-        const item = queueItems[i];
-        if (item.status === "done") continue;
-
-        item.status = "running";
-        item.errorMsg = "";
-        updateQueueHeader();
-        renderQueueItems();
-
-        try {
-          const newCard = await generateSingleWordCard(item.term, apiKey);
-          words.unshift(newCard);
-          currentIndex = 0;
-          saveWords(true);
-          renderAll();
-
-          item.status = "done";
-          item.term = `${item.term} → ${newCard.word} (${newCard.meaning})`;
-        } catch (err) {
-          item.status = "error";
-          item.errorMsg = err.message || "생성 실패";
+    function updateLevelFilterButtons() {
+      els.levelFilterBtns.forEach((btn) => {
+        const lv = btn.dataset.level;
+        if (lv === state.levelFilter) {
+          btn.classList.add('bg-indigoDeep', 'text-white');
+          btn.classList.remove('text-inkMuted', 'hover:bg-washiSoft');
+        } else {
+          btn.classList.remove('bg-indigoDeep', 'text-white');
+          btn.classList.add('text-inkMuted', 'hover:bg-washiSoft');
         }
-
-        updateQueueHeader();
-        renderQueueItems();
-
-        if (!queueAbortFlag && i < queueItems.length - 1) {
-          await new Promise((r) => setTimeout(r, 800));
-        }
-      }
-
-      isQueueRunning = false;
-      clearInterval(queueTimerInterval);
-      updateQueueHeader();
-      renderQueueItems();
-
-      $("stopQueueBtn").classList.add("hidden");
-      $("resetQueueBtn").classList.remove("hidden");
-      const hasError = queueItems.some((q) => q.status === "error");
-      if (hasError) $("retryFailedBtn").classList.remove("hidden");
-    }
-
-    function updateQueueHeader() {
-      const total = queueItems.length;
-      const done = queueItems.filter((q) => q.status === "done").length;
-      const finished = queueItems.filter((q) => q.status === "done" || q.status === "error").length;
-      const pct = total > 0 ? Math.round((finished / total) * 100) : 0;
-      const elapsed = Math.floor((Date.now() - queueStartTime) / 1000);
-
-      $("queueProgressBar").style.width = `${pct}%`;
-      $("queueProgressLabel").textContent = isQueueRunning
-        ? `${done} / ${total} 완료 (생성 중...)`
-        : `${done} / ${total} 완료 (작업 종료)`;
-      $("queueTimerLabel").textContent = `경과 ${elapsed}초`;
-      $("floatingQueueText").textContent = isQueueRunning
-        ? `AI 생성 중 (${done}/${total})`
-        : `AI 생성 완료 (${done}/${total})`;
-    }
-
-    function renderQueueItems() {
-      const container = $("queueItemsList");
-      container.innerHTML = "";
-      queueItems.forEach((item) => {
-        let badge = `<span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-400">대기</span>`;
-        let border = "border-slate-800 bg-slate-900/60";
-        if (item.status === "running") {
-          badge = `<span class="px-2 py-0.5 rounded text-[11px] bg-indigo-600 text-white animate-pulse">생성 중...</span>`;
-          border = "border-indigo-500/60 bg-indigo-950/30";
-        } else if (item.status === "done") {
-          badge = `<span class="px-2 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300">완료</span>`;
-          border = "border-emerald-500/30 bg-emerald-950/20";
-        } else if (item.status === "error") {
-          badge = `<span class="px-2 py-0.5 rounded text-[11px] bg-rose-500/20 text-rose-300">실패</span>`;
-          border = "border-rose-500/40 bg-rose-950/25";
-        }
-
-        const row = document.createElement("div");
-        row.className = `px-3.5 py-2.5 rounded-xl border ${border} flex items-center justify-between gap-2`;
-        row.innerHTML = `
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-slate-200 truncate">${item.index}. ${escapeHtml(item.term)}</p>
-            ${item.errorMsg ? `<p class="text-[11px] text-rose-400 truncate mt-0.5">${escapeHtml(item.errorMsg)}</p>` : ""}
-          </div>
-          ${badge}
-        `;
-        container.appendChild(row);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function sanitizeSvg(svgText) {
-      if (!svgText || !svgText.includes("<svg")) {
-        return `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="160" rx="14" fill="#0f172a"/><circle cx="120" cy="80" r="28" fill="#6366f1" fill-opacity="0.4"/></svg>`;
+    function updateMaskToggleBtn(btn, isActive) {
+      if (isActive) {
+        btn.classList.add('bg-indigoDeep', 'text-white', 'border-indigoDeep');
+        btn.classList.remove('bg-washi', 'text-indigoDeep', 'border-lineWarm', 'hover:bg-washiSoft');
+      } else {
+        btn.classList.remove('bg-indigoDeep', 'text-white', 'border-indigoDeep');
+        btn.classList.add('bg-washi', 'text-indigoDeep', 'border-lineWarm', 'hover:bg-washiSoft');
       }
-      return svgText.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
     }
 
-    function openApiModal() {
-      $("apiKeyInput").value = getApiKey();
-      $("apiTestResult").classList.add("hidden");
-      $("apiModal").classList.remove("hidden");
-      $("apiModal").classList.add("flex");
-    }
-
-    function closeMobileSidebar() {
-      $("sidebar").classList.add("-translate-x-full");
-      $("sidebarOverlay").classList.add("hidden");
-    }
-
+    // =========================================================================
+    // 9. 이벤트 바인딩 및 앱 초기화
+    // =========================================================================
     function bindEvents() {
-      $("mobileMenuBtn").onclick = () => {
-        $("sidebar").classList.remove("-translate-x-full");
-        $("sidebarOverlay").classList.remove("hidden");
-      };
-      $("closeSidebarBtn").onclick = closeMobileSidebar;
-      $("sidebarOverlay").onclick = closeMobileSidebar;
-
-      $("searchInput").oninput = (e) => {
-        searchQuery = e.target.value.trim();
-        renderSidebarList();
-      };
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.onclick = () => {
-          currentFilter = btn.dataset.filter;
-          document.querySelectorAll(".filter-btn").forEach((b) => {
-            b.className = b === btn
-              ? "filter-btn py-1 rounded-md bg-indigo-600 text-white"
-              : "filter-btn py-1 rounded-md text-slate-400 hover:text-white";
-          });
-          renderSidebarList();
-        };
+      // 검색 & 필터
+      els.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderVocabGrid();
       });
 
-      $("toggleFuriganaBtn").onclick = () => {
-        showFurigana = !showFurigana;
-        $("toggleFuriganaBtn").textContent = `후리가나: ${showFurigana ? "표시" : "숨김"}`;
-        renderAll();
-      };
-      $("toggleTestModeBtn").onclick = () => {
-        testMode = !testMode;
-        testRevealed = false;
-        $("toggleTestModeBtn").textContent = `테스트 모드: ${testMode ? "ON" : "OFF"}`;
-        $("toggleTestModeBtn").className = testMode
-          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white transition"
-          : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition";
-        renderMainCard();
-      };
-
-      $("secretSection").onclick = () => {
-        if (testMode && !testRevealed) {
-          testRevealed = true;
-          renderMainCard();
-        }
-      };
-      $("detailSecretSection").onclick = () => {
-        if (testMode && !testRevealed) {
-          testRevealed = true;
-          renderMainCard();
-        }
-      };
-
-      $("speakWordBtn").onclick = () => {
-        if (words[currentIndex]) speakJapanese(words[currentIndex].word);
-      };
-      $("prevCardBtn").onclick = () => {
-        if (words.length === 0) return;
-        currentIndex = (currentIndex - 1 + words.length) % words.length;
-        testRevealed = false;
-        renderAll();
-      };
-      $("nextCardBtn").onclick = () => {
-        if (words.length === 0) return;
-        currentIndex = (currentIndex + 1) % words.length;
-        testRevealed = false;
-        renderAll();
-      };
-      $("markMemorizedBtn").onclick = () => {
-        if (!words[currentIndex]) return;
-        words[currentIndex].status = words[currentIndex].status === "memorized" ? "unlearned" : "memorized";
-        saveWords(true);
-        renderAll();
-      };
-      $("markConfusedBtn").onclick = () => {
-        if (!words[currentIndex]) return;
-        words[currentIndex].status = words[currentIndex].status === "confused" ? "unlearned" : "confused";
-        saveWords(true);
-        renderAll();
-      };
-      $("deleteWordBtn").onclick = () => {
-        if (words.length <= 1) {
-          alert("최소 1개의 단어는 남아 있어야 합니다.");
-          return;
-        }
-        if (confirm(`'${words[currentIndex].word}' 단어를 삭제할까요?`)) {
-          words.splice(currentIndex, 1);
-          if (currentIndex >= words.length) currentIndex = words.length - 1;
-          saveWords(true);
-          renderAll();
-        }
-      };
-
-      document.addEventListener("keydown", (e) => {
-        if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-        if (e.key === "ArrowLeft") $("prevCardBtn").click();
-        else if (e.key === "ArrowRight") $("nextCardBtn").click();
-        else if (e.code === "Space" && testMode) {
-          e.preventDefault();
-          testRevealed = !testRevealed;
-          renderMainCard();
-        }
-      });
-
-      $("exportJsonBtn").onclick = () => {
-        const blob = new Blob([JSON.stringify(words, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `jp_vocab_backup_${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-      };
-      $("importJsonInput").onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const imported = JSON.parse(ev.target.result);
-            if (Array.isArray(imported) && imported.length > 0) {
-              words = imported;
-              currentIndex = 0;
-              saveWords(true);
-              renderAll();
-              alert(`${imported.length}개의 단어를 성공적으로 불러왔습니다!`);
-            }
-          } catch {
-            alert("올바른 JSON 백업 파일이 아닙니다.");
-          }
-        };
-        reader.readAsText(file);
-      };
-
-      $("openApiModalBtn").onclick = openApiModal;
-      $("closeApiModalBtn").onclick = () => {
-        $("apiModal").classList.add("hidden");
-        $("apiModal").classList.remove("flex");
-      };
-      $("toggleApiKeyVisBtn").onclick = () => {
-        const inp = $("apiKeyInput");
-        inp.type = inp.type === "password" ? "text" : "password";
-      };
-      $("saveApiKeyBtn").onclick = () => {
-        const val = $("apiKeyInput").value.trim();
-        localStorage.setItem(API_KEY_STORAGE, val);
-        cachedModelName = null;
-        updateApiKeyIndicator();
-        $("apiModal").classList.add("hidden");
-        $("apiModal").classList.remove("flex");
-      };
-      $("clearApiKeyBtn").onclick = () => {
-        localStorage.removeItem(API_KEY_STORAGE);
-        cachedModelName = null;
-        $("apiKeyInput").value = "";
-        updateApiKeyIndicator();
-        $("apiTestResult").className = "p-3 rounded-xl text-xs bg-slate-800 text-slate-300";
-        $("apiTestResult").textContent = "저장된 API 키를 삭제했습니다.";
-        $("apiTestResult").classList.remove("hidden");
-      };
-      $("testApiKeyBtn").onclick = async () => {
-        const key = $("apiKeyInput").value.trim();
-        const box = $("apiTestResult");
-        if (!key) {
-          box.className = "p-3 rounded-xl text-xs bg-rose-950/60 border border-rose-500/40 text-rose-200";
-          box.textContent = "API 키를 먼저 입력해 주세요.";
-          box.classList.remove("hidden");
-          return;
-        }
-        cachedModelName = null;
-        box.className = "p-3 rounded-xl text-xs bg-slate-800 text-slate-300";
-        box.textContent = "사용 가능한 최신 Gemini 모델을 찾는 중...";
-        box.classList.remove("hidden");
-
-        try {
-          const { model } = await callGemini(key, "Reply with OK only.", false);
-          box.className = "p-3 rounded-xl text-xs bg-emerald-950/60 border border-emerald-500/40 text-emerald-200";
-          box.textContent = `✅ 연결 성공! (${model} 모델 자동 연결됨) — 이제 [저장하기]를 누르세요.`;
-        } catch (err) {
-          box.className = "p-3 rounded-xl text-xs bg-rose-950/60 border border-rose-500/40 text-rose-200";
-          box.textContent = `❌ 연결 실패: ${err.message}`;
-        }
-      };
-
-      $("openAddModalBtn").onclick = () => {
-        $("floatingQueuePill").classList.add("hidden");
-        $("addModal").classList.remove("hidden");
-        $("addModal").classList.add("flex");
-        if (!isQueueRunning && queueItems.length === 0) {
-          $("addInputPhase").classList.remove("hidden");
-          $("addQueuePhase").classList.add("hidden");
-        }
-      };
-      $("closeAddModalBtn").onclick = () => {
-        $("addModal").classList.add("hidden");
-        $("addModal").classList.remove("flex");
-        if (isQueueRunning) $("floatingQueuePill").classList.remove("hidden");
-      };
-      $("minimizeQueueBtn").onclick = () => {
-        $("addModal").classList.add("hidden");
-        $("addModal").classList.remove("flex");
-        $("floatingQueuePill").classList.remove("hidden");
-      };
-      $("floatingQueuePill").onclick = () => {
-        $("floatingQueuePill").classList.add("hidden");
-        $("addModal").classList.remove("hidden");
-        $("addModal").classList.add("flex");
-      };
-
-      $("tabManualBtn").onclick = () => {
-        $("tabManualBtn").className = "py-2 rounded-lg bg-indigo-600 text-white transition";
-        $("tabThemeBtn").className = "py-2 rounded-lg text-slate-400 hover:text-white transition";
-        $("panelManual").classList.remove("hidden");
-        $("panelTheme").classList.add("hidden");
-      };
-      $("tabThemeBtn").onclick = () => {
-        $("tabThemeBtn").className = "py-2 rounded-lg bg-indigo-600 text-white transition";
-        $("tabManualBtn").className = "py-2 rounded-lg text-slate-400 hover:text-white transition";
-        $("panelTheme").classList.remove("hidden");
-        $("panelManual").classList.add("hidden");
-      };
-
-      $("fillSampleBtn").onclick = () => {
-        $("bulkWordsInput").value = "憧れる\n呟く\n捗る\n躊躇う\n潔い\n健気\n穏やか\n儚い\n寄り添う\n振り返る";
-      };
-
-      $("startManualQueueBtn").onclick = () => {
-        const raw = $("bulkWordsInput").value.split(/[\n,]+/);
-        startBatchQueue(raw);
-      };
-
-      document.querySelectorAll(".theme-preset-btn").forEach((btn) => {
-        btn.onclick = async () => {
-          const apiKey = getApiKey();
-          if (!apiKey) {
-            alert("먼저 [⚙️ API 키]를 입력해 주세요!");
-            openApiModal();
-            return;
-          }
-          btn.disabled = true;
-          const orig = btn.textContent;
-          btn.textContent = "⏳ 추천 단어 목록 추출 중...";
-          try {
-            const list = await fetchThemeWords(btn.dataset.theme, apiKey);
-            await startBatchQueue(list);
-          } catch (err) {
-            alert("추천 목록 가져오기 실패: " + err.message);
-          } finally {
-            btn.disabled = false;
-            btn.textContent = orig;
-          }
-        };
-      });
-
-      $("startCustomThemeBtn").onclick = async () => {
-        const theme = $("customThemeInput").value.trim();
-        if (!theme) return;
-        const apiKey = getApiKey();
-        if (!apiKey) {
-          alert("먼저 [⚙️ API 키]를 입력해 주세요!");
-          openApiModal();
-          return;
-        }
-        const btn = $("startCustomThemeBtn");
-        btn.disabled = true;
-        btn.textContent = "추출 중...";
-        try {
-          const list = await fetchThemeWords(theme, apiKey);
-          await startBatchQueue(list);
-        } catch (err) {
-          alert("추천 목록 가져오기 실패: " + err.message);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "10개 생성";
-        }
-      };
-
-      $("stopQueueBtn").onclick = () => {
-        queueAbortFlag = true;
-        $("stopQueueBtn").textContent = "중단 중...";
-      };
-
-      $("retryFailedBtn").onclick = async () => {
-        queueItems.forEach((q) => {
-          if (q.status === "error") q.status = "pending";
+      els.levelFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.levelFilter = btn.dataset.level;
+          updateLevelFilterButtons();
+          renderVocabGrid();
         });
-        $("retryFailedBtn").classList.add("hidden");
-        $("resetQueueBtn").classList.add("hidden");
-        $("stopQueueBtn").classList.remove("hidden");
-        $("stopQueueBtn").textContent = "중단";
-        await runQueueProcess();
-      };
+      });
 
-      $("resetQueueBtn").onclick = () => {
-        queueItems = [];
-        $("addQueuePhase").classList.add("hidden");
-        $("addInputPhase").classList.remove("hidden");
-      };
+      els.unmemorizedOnlyCheckbox.addEventListener('change', (e) => {
+        state.unmemorizedOnly = e.target.checked;
+        renderVocabGrid();
+      });
+
+      els.clearFiltersBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        state.levelFilter = 'ALL';
+        updateLevelFilterButtons();
+        state.unmemorizedOnly = false;
+        els.unmemorizedOnlyCheckbox.checked = false;
+        renderVocabGrid();
+      });
+
+      // 암기 테스트 가리기 토글
+      els.toggleHideReadingBtn.addEventListener('click', () => {
+        state.hideReading = !state.hideReading;
+        updateMaskToggleBtn(els.toggleHideReadingBtn, state.hideReading);
+        renderVocabGrid();
+      });
+
+      els.toggleHideMeaningBtn.addEventListener('click', () => {
+        state.hideMeaning = !state.hideMeaning;
+        updateMaskToggleBtn(els.toggleHideMeaningBtn, state.hideMeaning);
+        renderVocabGrid();
+      });
+
+      // 카드 그리드 이벤트 위임
+      els.vocabGrid.addEventListener('click', (e) => {
+        const maskEl = e.target.closest('[data-mask-toggle="true"]');
+        if (maskEl && maskEl.classList.contains('masked-content')) {
+          maskEl.classList.toggle('revealed');
+          return;
+        }
+
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        const action = actionEl.dataset.action;
+        const id = actionEl.dataset.id;
+
+        if (action === 'speak-word' || action === 'speak-example') {
+          speakJapanese(actionEl.dataset.text, actionEl);
+        } else if (action === 'toggle-memorized') {
+          toggleWordMemorizedInStore(id);
+        } else if (action === 'delete') {
+          const target = state.words.find((w) => w.id === id);
+          if (!target) return;
+          openConfirmModal(
+            '단어 삭제',
+            `'${target.word} (${target.meaning})' 단어를 삭제할까요?`,
+            () => deleteWordInStore(id)
+          );
+        } else if (action === 'open-detail') {
+          openDetailModal(id);
+        }
+      });
+
+      // 상세 모달
+      els.detailModalBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-detail-speak]');
+        if (btn) speakJapanese(btn.dataset.detailSpeak, btn);
+      });
+      els.closeDetailModalBtn.addEventListener('click', closeDetailModal);
+      els.detailModal.addEventListener('click', (e) => {
+        if (e.target === els.detailModal) closeDetailModal();
+      });
+
+      // 설정 모달
+      els.openSettingsModalBtn.addEventListener('click', openSettingsModal);
+      els.syncStatusBadge.addEventListener('click', openSettingsModal);
+      els.closeSettingsModalBtn.addEventListener('click', closeSettingsModal);
+      els.cancelSettingsBtn.addEventListener('click', closeSettingsModal);
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) closeSettingsModal();
+      });
+      els.toggleGeminiKeyVisBtn.addEventListener('click', () => {
+        if (els.geminiApiKeyInput.type === 'password') {
+          els.geminiApiKeyInput.type = 'text';
+          els.toggleGeminiKeyVisBtn.textContent = '숨기기';
+        } else {
+          els.geminiApiKeyInput.type = 'password';
+          els.toggleGeminiKeyVisBtn.textContent = '보기';
+        }
+      });
+      els.fbTabJsonBtn.addEventListener('click', () => setFbInputTab('json'));
+      els.fbTabFieldsBtn.addEventListener('click', () => setFbInputTab('fields'));
+      els.saveSettingsBtn.addEventListener('click', handleSaveSettings);
+      els.disconnectFirebaseBtn.addEventListener('click', async () => {
+        try {
+          localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
+        } catch (_) {}
+        await disconnectFirebase();
+        state.words = loadLocalWords();
+        renderVocabGrid();
+        populateSettingsModal();
+        showToast('클라우드 연결을 해제하고 로컬 저장 모드로 전환했습니다.', 'info');
+      });
+
+      // 단어 추가 모달
+      els.openAddModalBtn.addEventListener('click', openAddModal);
+      els.closeAddModalBtn.addEventListener('click', closeAddModal);
+      els.cancelAddModalBtn.addEventListener('click', closeAddModal);
+      els.addModal.addEventListener('click', (e) => {
+        if (e.target === els.addModal) closeAddModal();
+      });
+      els.goToSettingsFromAddBtn.addEventListener('click', () => {
+        closeAddModal();
+        openSettingsModal();
+      });
+      els.tabAutoBtn.addEventListener('click', () => setModalTab('auto'));
+      els.tabCustomBtn.addEventListener('click', () => setModalTab('custom'));
+
+      els.genLevelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.genLevel = btn.dataset.genLevel;
+          els.genLevelBtns.forEach((b) => {
+            if (b.dataset.genLevel === state.genLevel) {
+              b.classList.add('bg-indigoDeep', 'text-white', 'border-indigoDeep');
+              b.classList.remove('bg-washi', 'text-indigoDeep', 'border-lineWarm', 'hover:bg-washiSoft');
+            } else {
+              b.classList.remove('bg-indigoDeep', 'text-white', 'border-indigoDeep');
+              b.classList.add('bg-washi', 'text-indigoDeep', 'border-lineWarm', 'hover:bg-washiSoft');
+            }
+          });
+        });
+      });
+
+      els.genTopicBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.genTopic = btn.dataset.genTopic;
+          els.customTopicInput.value = '';
+          els.genTopicBtns.forEach((b) => {
+            if (b.dataset.genTopic === state.genTopic) {
+              b.classList.add('bg-vermilion', 'text-white', 'border-vermilion');
+              b.classList.remove('bg-washi', 'text-indigoDeep', 'border-lineWarm', 'hover:bg-washiSoft');
+            } else {
+              b.classList.remove('bg-vermilion', 'text-white', 'border-vermilion');
+              b.classList.add('bg-washi', 'text-indigoDeep', 'border-lineWarm', 'hover:bg-washiSoft');
+            }
+          });
+        });
+      });
+
+      els.customWordsTextarea.addEventListener('input', (e) => {
+        const count = parseCustomWordsInput(e.target.value).length;
+        els.customWordCountBadge.textContent = `${count} / 10개`;
+        if (count > 10) {
+          els.customWordCountBadge.classList.add('text-vermilion', 'bg-vermilionSoft');
+          els.customWordCountBadge.classList.remove('text-indigoDeep', 'bg-washiSoft');
+        } else {
+          els.customWordCountBadge.classList.remove('text-vermilion', 'bg-vermilionSoft');
+          els.customWordCountBadge.classList.add('text-indigoDeep', 'bg-washiSoft');
+        }
+      });
+
+      els.submitGenerateBtn.addEventListener('click', handleGenerateSubmit);
+
+      // 초기화 & 확인 모달
+      els.openResetModalBtn.addEventListener('click', () => {
+        const modeDesc = state.syncMode === 'cloud' ? '클라우드와 모든 기기의 단어장' : '현재 브라우저의 단어장';
+        openConfirmModal(
+          '단어장 초기화',
+          `${modeDesc}을 비우고 초기 기본 단어 10개로 되돌릴까요?`,
+          () => resetWordsInStore()
+        );
+      });
+      els.confirmCancelBtn.addEventListener('click', closeConfirmModal);
+      els.confirmModal.addEventListener('click', (e) => {
+        if (e.target === els.confirmModal) closeConfirmModal();
+      });
+      els.confirmOkBtn.addEventListener('click', () => {
+        const fn = state.pendingConfirmAction;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      // ESC 키로 모든 모달 닫기
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          closeConfirmModal();
+          closeSettingsModal();
+          closeAddModal();
+        }
+      });
+    }
+
+    async function init() {
+      state.geminiApiKey = loadGeminiApiKey();
+      state.words = loadLocalWords();
+      bindEvents();
+      renderVocabGrid();
+
+      // Firebase 설정이 있으면 즉시 실시간 동기화 연결
+      const savedFbConfig = loadSavedFirebaseConfig();
+      if (savedFbConfig) {
+        await connectFirebase(savedFbConfig);
+      } else {
+        updateSyncStatusUI('local');
+      }
     }
 
     init();
