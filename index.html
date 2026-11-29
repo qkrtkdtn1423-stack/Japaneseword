@@ -327,21 +327,19 @@
 
   <script>
     // =========================================================================
-    // ★ 1단계: 본인의 Firebase Realtime Database 설정값을 아래에 붙여넣으세요 ★
+    // ★ 여기에 본인의 Firebase Realtime Database 설정값을 붙여넣으세요 ★
     // =========================================================================
     const firebaseConfig = {
- apiKey: "AIzaSyCX457oRf1aWuQQwYIeQ5a2m_OORNIrtjA",
-  authDomain: "japaneseword-2e008.firebaseapp.com",
-  databaseURL: "https://japaneseword-2e008-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "japaneseword-2e008",
-  storageBucket: "japaneseword-2e008.firebasestorage.app",
-  messagingSenderId: "661357027180",
-  appId: "1:661357027180:web:6630de92f432253edddd49",
-  measurementId: "G-430GG28HTS"
-
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
-    // 기본 수록 6개 단어 (최초 실행 시 자동 로드)
+    // 기본 수록 6개 단어
     const INITIAL_WORDS = [
       {
         id: "w_akirameru",
@@ -452,7 +450,7 @@
     let testMode = false;
     let testRevealed = false;
     let dbRef = null;
-    let isFirebaseReady = false;
+    let cachedModelName = null;
 
     // 배치 생성 큐 상태
     let queueItems = [];
@@ -461,10 +459,8 @@
     let queueStartTime = 0;
     let queueTimerInterval = null;
 
-    // DOM 참조
     const $ = (id) => document.getElementById(id);
 
-    // 초기화
     function init() {
       loadLocalWords();
       initFirebase();
@@ -508,7 +504,6 @@
           } else if (!val && words.length > 0) {
             dbRef.set(words);
           }
-          isFirebaseReady = true;
           setSyncStatus(true, "Firebase 실시간 동기화");
         }, (err) => {
           console.error("Firebase 오류:", err);
@@ -541,7 +536,6 @@
       $("apiKeyDot").className = `w-2 h-2 rounded-full ${hasKey ? "bg-emerald-400" : "bg-rose-500"}`;
     }
 
-    // 필터링된 목록 반환
     function getFilteredWords() {
       return words.filter((w) => {
         if (currentFilter === "unlearned" && w.status !== "unlearned") return false;
@@ -585,10 +579,9 @@
       list.forEach((item) => {
         const realIdx = words.findIndex((w) => w.id === item.id);
         const isActive = realIdx === currentIndex;
-        let badge = "";
+        let badge = `<span class="w-2 h-2 rounded-full bg-slate-600"></span>`;
         if (item.status === "memorized") badge = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`;
         else if (item.status === "confused") badge = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>`;
-        else badge = `<span class="w-2 h-2 rounded-full bg-slate-600"></span>`;
 
         const btn = document.createElement("button");
         btn.className = `w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
@@ -631,13 +624,11 @@
       $("cardVisualCaption").textContent = w.visualCaption || "";
       $("cardSvgStage").innerHTML = sanitizeSvg(w.svg);
 
-      // 테스트 모드 처리
       const shouldHide = testMode && !testRevealed;
       $("secretSection").className = shouldHide ? "mt-4 blur-secret cursor-pointer" : "mt-4 blur-secret revealed";
       $("detailSecretSection").className = `grid grid-cols-1 md:grid-cols-2 border-b border-slate-800/80 ${shouldHide ? "blur-secret cursor-pointer" : "blur-secret revealed"}`;
       $("testHintText").className = shouldHide ? "text-xs text-indigo-300 mt-2 font-semibold" : "hidden";
 
-      // 예문 렌더링
       const exContainer = $("cardExamples");
       exContainer.innerHTML = "";
       (w.examples || []).forEach((ex) => {
@@ -660,7 +651,6 @@
         exContainer.appendChild(div);
       });
 
-      // 상태 버튼 하이라이트
       $("markMemorizedBtn").className = w.status === "memorized"
         ? "px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 transition"
         : "px-4 py-2 rounded-xl text-sm font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition";
@@ -680,10 +670,8 @@
     }
 
     // =========================================================================
-    // Gemini API 호출 코어 (타임아웃 15초 + 모델 자동 폴백)
+    // Gemini API 호출 코어 (내 API 키로 사용 가능한 최신 Flash 모델 자동 조회)
     // =========================================================================
-let cachedModelName = null;
-
     async function findAvailableFlashModel(apiKey) {
       if (cachedModelName) return cachedModelName;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
@@ -695,7 +683,6 @@ let cachedModelName = null;
         Array.isArray(m.supportedGenerationMethods) &&
         m.supportedGenerationMethods.includes("generateContent")
       );
-      // 사용 가능한 flash 모델 우선 탐색 (최신 버전 우선)
       const flashModels = models
         .map(m => m.name.replace("models/", ""))
         .filter(name => name.includes("flash") && !name.includes("audio") && !name.includes("tts") && !name.includes("image"))
@@ -708,7 +695,7 @@ let cachedModelName = null;
       return picked;
     }
 
-    async function callGeminiWithFallback(apiKey, promptText, requireJson = false) {
+    async function callGemini(apiKey, promptText, requireJson = false) {
       const model = await findAvailableFlashModel(apiKey);
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 20000);
@@ -743,61 +730,6 @@ let cachedModelName = null;
       }
     }
 
-    async function callGeminiWithFallback(apiKey, promptText, requireJson = false) {
-      let lastError = "알 수 없는 오류";
-
-      for (const model of CANDIDATE_MODELS) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 16000); // 16초 타임아웃
-
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const body = {
-            contents: [{ parts: [{ text: promptText }] }]
-          };
-          if (requireJson) {
-            body.generationConfig = { responseMimeType: "application/json" };
-          }
-
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          const data = await res.json();
-          if (!res.ok) {
-            const msg = data?.error?.message || `HTTP ${res.status}`;
-            lastError = `${model}: ${msg}`;
-            // API 키 자체가 잘못된 경우(400 API key not valid / 403)는 즉시 중단
-            if (msg.includes("API key not valid") || res.status === 403) {
-              throw new Error("유효하지 않은 API 키입니다. 키를 다시 복사해 주세요.");
-            }
-            // 모델 지원 종료/미발견(404 등)이면 다음 후보 모델로 자동 전환
-            continue;
-          }
-
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) {
-            lastError = `${model}: 응답 본문이 비어 있습니다.`;
-            continue;
-          }
-          return { text, model };
-        } catch (err) {
-          clearTimeout(timeoutId);
-          if (err.name === "AbortError") {
-            lastError = `${model}: 응답 시간 초과 (16초)`;
-          } else {
-            lastError = err.message;
-            if (err.message.includes("유효하지 않은 API 키")) throw err;
-          }
-        }
-      }
-      throw new Error(lastError);
-    }
-
     // 단어 카드 1개 생성 (한글 발음/한국어 뜻 입력도 자동 변환)
     async function generateSingleWordCard(rawInput, apiKey) {
       const prompt = `당신은 한국인을 위한 일본어 어원·일러스트 단어장 생성기입니다.
@@ -822,7 +754,7 @@ let cachedModelName = null;
   ]
 }`;
 
-      const { text } = await callGeminiWithFallback(apiKey, prompt, true);
+      const { text } = await callGemini(apiKey, prompt, true);
       const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
       const parsed = JSON.parse(cleaned);
 
@@ -852,7 +784,7 @@ let cachedModelName = null;
 이미 단어장에 있는 다음 단어들은 제외하세요: [${existing}]
 반드시 JSON 문자열 배열 형태로만 출력하세요. 예: ["言葉1", "言葉2", ...]`;
 
-      const { text } = await callGeminiWithFallback(apiKey, prompt, true);
+      const { text } = await callGemini(apiKey, prompt, true);
       const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
       const arr = JSON.parse(cleaned);
       if (!Array.isArray(arr) || arr.length === 0) throw new Error("추천 목록을 가져오지 못했습니다.");
@@ -884,7 +816,7 @@ let cachedModelName = null;
       queueItems = cleanedList.map((term, idx) => ({
         index: idx + 1,
         term,
-        status: "pending", // pending | running | done | error
+        status: "pending",
         errorMsg: ""
       }));
 
@@ -935,7 +867,6 @@ let cachedModelName = null;
         updateQueueHeader();
         renderQueueItems();
 
-        // API 과부하 방지용 짧은 간격
         if (!queueAbortFlag && i < queueItems.length - 1) {
           await new Promise((r) => setTimeout(r, 800));
         }
@@ -999,7 +930,6 @@ let cachedModelName = null;
       });
     }
 
-    // 유틸리티
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1027,9 +957,7 @@ let cachedModelName = null;
       $("sidebarOverlay").classList.add("hidden");
     }
 
-    // 이벤트 바인딩
     function bindEvents() {
-      // 모바일 사이드바
       $("mobileMenuBtn").onclick = () => {
         $("sidebar").classList.remove("-translate-x-full");
         $("sidebarOverlay").classList.remove("hidden");
@@ -1037,7 +965,6 @@ let cachedModelName = null;
       $("closeSidebarBtn").onclick = closeMobileSidebar;
       $("sidebarOverlay").onclick = closeMobileSidebar;
 
-      // 검색 및 필터
       $("searchInput").oninput = (e) => {
         searchQuery = e.target.value.trim();
         renderSidebarList();
@@ -1054,7 +981,6 @@ let cachedModelName = null;
         };
       });
 
-      // 후리가나 & 테스트 모드
       $("toggleFuriganaBtn").onclick = () => {
         showFurigana = !showFurigana;
         $("toggleFuriganaBtn").textContent = `후리가나: ${showFurigana ? "표시" : "숨김"}`;
@@ -1070,7 +996,6 @@ let cachedModelName = null;
         renderMainCard();
       };
 
-      // 카드 클릭 시 테스트 정답 공개
       $("secretSection").onclick = () => {
         if (testMode && !testRevealed) {
           testRevealed = true;
@@ -1084,7 +1009,6 @@ let cachedModelName = null;
         }
       };
 
-      // 발음 듣기 & 카드 이동 & 상태 변경
       $("speakWordBtn").onclick = () => {
         if (words[currentIndex]) speakJapanese(words[currentIndex].word);
       };
@@ -1125,7 +1049,6 @@ let cachedModelName = null;
         }
       };
 
-      // 키보드 단축키
       document.addEventListener("keydown", (e) => {
         if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
         if (e.key === "ArrowLeft") $("prevCardBtn").click();
@@ -1137,7 +1060,6 @@ let cachedModelName = null;
         }
       });
 
-      // JSON 백업 & 불러오기
       $("exportJsonBtn").onclick = () => {
         const blob = new Blob([JSON.stringify(words, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
@@ -1166,7 +1088,6 @@ let cachedModelName = null;
         reader.readAsText(file);
       };
 
-      // API 키 모달
       $("openApiModalBtn").onclick = openApiModal;
       $("closeApiModalBtn").onclick = () => {
         $("apiModal").classList.add("hidden");
@@ -1179,12 +1100,14 @@ let cachedModelName = null;
       $("saveApiKeyBtn").onclick = () => {
         const val = $("apiKeyInput").value.trim();
         localStorage.setItem(API_KEY_STORAGE, val);
+        cachedModelName = null;
         updateApiKeyIndicator();
         $("apiModal").classList.add("hidden");
         $("apiModal").classList.remove("flex");
       };
       $("clearApiKeyBtn").onclick = () => {
         localStorage.removeItem(API_KEY_STORAGE);
+        cachedModelName = null;
         $("apiKeyInput").value = "";
         updateApiKeyIndicator();
         $("apiTestResult").className = "p-3 rounded-xl text-xs bg-slate-800 text-slate-300";
@@ -1200,21 +1123,21 @@ let cachedModelName = null;
           box.classList.remove("hidden");
           return;
         }
+        cachedModelName = null;
         box.className = "p-3 rounded-xl text-xs bg-slate-800 text-slate-300";
-        box.textContent = "Gemini API 연결을 확인하는 중... (최대 15초)";
+        box.textContent = "사용 가능한 최신 Gemini 모델을 찾는 중...";
         box.classList.remove("hidden");
 
         try {
-          const { model } = await callGeminiWithFallback(key, "Reply with OK only.", false);
+          const { model } = await callGemini(key, "Reply with OK only.", false);
           box.className = "p-3 rounded-xl text-xs bg-emerald-950/60 border border-emerald-500/40 text-emerald-200";
-          box.textContent = `✅ 연결 성공! (${model} 모델 정상 작동 확인) — 이제 [저장하기]를 누르세요.`;
+          box.textContent = `✅ 연결 성공! (${model} 모델 자동 연결됨) — 이제 [저장하기]를 누르세요.`;
         } catch (err) {
           box.className = "p-3 rounded-xl text-xs bg-rose-950/60 border border-rose-500/40 text-rose-200";
           box.textContent = `❌ 연결 실패: ${err.message}`;
         }
       };
 
-      // 단어 추가 모달
       $("openAddModalBtn").onclick = () => {
         $("floatingQueuePill").classList.add("hidden");
         $("addModal").classList.remove("hidden");
@@ -1240,7 +1163,6 @@ let cachedModelName = null;
         $("addModal").classList.add("flex");
       };
 
-      // 탭 전환
       $("tabManualBtn").onclick = () => {
         $("tabManualBtn").className = "py-2 rounded-lg bg-indigo-600 text-white transition";
         $("tabThemeBtn").className = "py-2 rounded-lg text-slate-400 hover:text-white transition";
