@@ -1531,7 +1531,7 @@
     }
 
     // =========================================================================
-    // 5. Gemini API 연동 (gemini-2.5-flash + 지수 백오프 + JSON 스키마)
+    // 5. Gemini API 연동 (gemini-3.8-flash + 지수 백오프 + JSON 스키마)
     // =========================================================================
     async function fetchWithRetry(url, options, maxRetries = 3) {
       let delay = 1000;
@@ -1560,7 +1560,7 @@
         throw new Error('Gemini API 키가 설정되지 않았습니다. 우측 상단 [설정]에서 API 키를 먼저 등록해 주세요.');
       }
 
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const existingWordList = state.words.map((w) => w.word).join(', ');
 
       const systemInstructionText = `당신은 한국어 사용자를 위한 최고의 일본어 어원 교육 전문가이자 미니멀 SVG 일러스트레이터입니다.
